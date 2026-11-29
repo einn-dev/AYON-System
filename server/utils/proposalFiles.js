@@ -117,9 +117,14 @@ const putFile = async (f, folder = 'proposals') => {
   };
 };
 
+/* Files in the demo/ folder are shared by many demo records (every demo document opens
+   demo/sample.pdf), so AYON never deletes them; remove-demo-data-later.sql handles demo data. */
+const SHARED_FOLDER = 'demo/';
+
 /* Deletes files from Storage. Best effort: never throws. */
 const removeKeys = async (keys) => {
-  const list = [...new Set((keys || []).filter(Boolean))];
+  const list = [...new Set((keys || []).filter(Boolean))]
+    .filter((k) => !String(k).replace(/^\/+/, '').startsWith(SHARED_FOLDER));
   if (!list.length) return;
   try {
     const { error } = await bucket().remove(list);
