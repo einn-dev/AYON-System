@@ -149,21 +149,38 @@ const AddUserModal = ({ onClose, onCreated, notify }) => {
 };
 
 /* ───────────────── Deactivate pop-up (asks for an optional reason) ───────────────── */
+/* the only active endorser of a place: what is waiting for them, and a way to go on anyway */
+const LastEndorserWarning = ({ warn, saving, yesLabel, onYes, onCancel }) => (
+  <div className="am-confirm" role="alert">
+    {warn.message}
+    <div className="am-actions">
+      <button type="button" className="btn btn-danger btn-sm" disabled={saving} onClick={onYes}>
+        {saving ? 'Saving…' : yesLabel}
+      </button>
+      <button type="button" className="btn btn-outline btn-sm" onClick={onCancel}>Cancel</button>
+    </div>
+  </div>
+);
+
 const DeactivateModal = ({ user, onClose, onDone, notify }) => {
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
   const [err, setErr]       = useState('');
+  const [lastWarn, setLastWarn] = useState(null);
 
-  const confirm = async () => {
+  const confirm = async (anyway = false) => {
     setSaving(true);
     setErr('');
+    setLastWarn(null);
     try {
-      await API.patch(`/admin/users/${user.user_id}/status`, { is_active: 0, reason });
+      await API.patch(`/admin/users/${user.user_id}/status`, { is_active: 0, reason, ...(anyway ? { confirm_last: true } : {}) });
       notify('success', `${personName(user)} was deactivated.`);
       onDone();
       onClose();
     } catch (error) {
-      setErr(errText(error, 'Failed to update status.'));
+      const d = error?.response?.data;
+      if (d?.code === 'CONFIRM_LAST_ENDORSER') setLastWarn(d);
+      else setErr(errText(error, 'Failed to update status.'));
     } finally {
       setSaving(false);
     }
@@ -182,12 +199,17 @@ const DeactivateModal = ({ user, onClose, onDone, notify }) => {
           <input value={reason} maxLength={200} placeholder="e.g. Left the university"
             onChange={e => setReason(e.target.value)} />
         </div>
-        <div className="modal-footer">
-          <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
-          <button type="button" className="btn btn-danger" disabled={saving} onClick={confirm}>
-            {saving ? 'Deactivating…' : 'Deactivate'}
-          </button>
-        </div>
+        {lastWarn ? (
+          <LastEndorserWarning warn={lastWarn} saving={saving} yesLabel="Deactivate anyway"
+            onYes={() => confirm(true)} onCancel={onClose} />
+        ) : (
+          <div className="modal-footer">
+            <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+            <button type="button" className="btn btn-danger" disabled={saving} onClick={() => confirm()}>
+              {saving ? 'Deactivating…' : 'Deactivate'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -211,6 +233,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
   const [busy,         setBusy]         = useState('');   // which account tool is running
   const [confirmReset, setConfirmReset] = useState(false);
   const [moveWarn, setMoveWarn] = useState(null);   // the researcher still has submissions with the college
+  const [lastWarn, setLastWarn] = useState(null);   // the only active endorser of that place, with items waiting
   const [tempPw,       setTempPw]       = useState('');
   const [copied,       setCopied]       = useState(false);
 
@@ -244,10 +267,11 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
 
   const handleCollegeChange = (college) => setForm({ ...form, college, department: '' });
 
-  const save = async (e, confirmMove = false) => {
+  const save = async (e, confirmMove = false, confirmLast = false) => {
     if (e) e.preventDefault();
     setErr('');
     setMoveWarn(null);
+    setLastWarn(null);
 
     if (!form.first_name.trim() || !form.last_name.trim()) {
       setErr('First name and last name cannot be empty.');
@@ -274,6 +298,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
     if (needsCollege)    payload.college    = form.college;
     if (needsDepartment) payload.department = form.department;
     if (confirmMove)     payload.confirm_move = true;
+    if (confirmLast)     payload.confirm_last = true;
 
     setSaving(true);
     try {
@@ -284,6 +309,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
     } catch (error) {
       const d = error?.response?.data;
       if (d?.code === 'CONFIRM_COLLEGE_MOVE') setMoveWarn(d);
+      else if (d?.code === 'CONFIRM_LAST_ENDORSER') setLastWarn(d);
       else setErr(errText(error, 'Could not save the changes.'));
     } finally {
       setSaving(false);
@@ -456,6 +482,11 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
                   onClick={() => setMoveWarn(null)}>Cancel</button>
               </div>
             </div>
+          )}
+
+          {lastWarn && (
+            <LastEndorserWarning warn={lastWarn} saving={saving} yesLabel="Save anyway"
+              onYes={() => save(null, false, true)} onCancel={() => setLastWarn(null)} />
           )}
 
           <div className="am-tools">

@@ -235,6 +235,75 @@ const createUser = async (req, res) => {
 /* ── The one place where an account is changed ──
    Used by PATCH /users/:id (the Edit pop-up) and by the older
    /status and /role routes, so every path has the same guards + logging. */
+/* ─────────────────────────────────────────────────────────────
+   The last endorser of a place.
+   Items wait for a ROLE (the Chairperson of a department, the Dean of a college,
+   the Special Assistant...), not for one person. If the Admin deactivates, demotes
+   or moves the only active holder of that role there, the items waiting at that step
+   have nobody to act on them. The Admin is told how many, and saves again to confirm.
+   ───────────────────────────────────────────────────────────── */
+const SCOPE_OF = { chairperson: 'department', research_coordinator: 'college', college_dean: 'college' };
+const OFFICE_STEP = { special_assistant: 'submitted', msric_director: 'under_review', ovcred: 'endorsed' };
+const TERMINAL_STEP = { college_dean: 'for_dean', special_assistant: 'for_validation', msric_director: 'for_director' };
+
+const waitingIfLast = async (target, after) => {
+  const R = target.role_type;
+  const field = SCOPE_OF[R];
+  if (!field && !OFFICE_STEP[R]) return null;                 // not an endorser
+  if (target.is_active === false) return null;                // already not acting
+  const place = field ? String(target[field] || '').trim() : null;
+  if (field && !place) return null;
+  const stillThere = after.active && after.role === R && (!field || String(after[field] || '').trim() === place);
+  if (stillThere) return null;
+
+  /* is anyone else active in that role, in that place? */
+  const { data: holders, error: hErr } = await supabase
+    .from('user_roles').select('user_id').eq('role_type', R);
+  if (hErr) throw hErr;
+  const others = (holders || []).map(h => h.user_id).filter(uid => !sameId(uid, target.user_id));
+  if (others.length) {
+    let q = supabase.from('users').select('user_id').in('user_id', others).or('is_active.is.null,is_active.eq.true');
+    if (field) q = q.eq(field, place);
+    const { data: act, error: aErr } = await q.limit(1);
+    if (aErr) throw aErr;
+    if ((act || []).length) return null;
+  }
+
+  /* what is waiting at that step */
+  let researchers = null;                                      // null = every researcher (an MSIRC office)
+  if (field) {
+    const { data: inPlace, error: pErr } = await supabase.from('users').select('user_id').eq(field, place);
+    if (pErr) throw pErr;
+    researchers = (inPlace || []).map(u => u.user_id);
+    if (!researchers.length) return null;
+  }
+  const scoped = (q) => (researchers ? q.in('user_id', researchers) : q);
+
+  let pq = supabase.from('research_proposals').select('proposal_id', { count: 'exact', head: true });
+  pq = field ? pq.eq('status', 'for_endorsement').eq('endorsement_stage', R) : pq.eq('status', OFFICE_STEP[R]);
+  const { count: proposals, error: e1 } = await scoped(pq);
+  if (e1) throw e1;
+
+  let reports = 0;
+  if (TERMINAL_STEP[R]) {
+    const tq = supabase.from('terminal_reports').select('report_id', { count: 'exact', head: true }).eq('status', TERMINAL_STEP[R]);
+    const { count, error: e2 } = await scoped(tq);
+    if (e2) throw e2;
+    reports = count || 0;
+  }
+
+  const count = (proposals || 0) + reports;
+  if (!count) return null;
+  const label = roleLabel(R);
+  const where = place ? ` of ${place}` : '';
+  return {
+    code: 'CONFIRM_LAST_ENDORSER', count, role_label: label, place: place || null,
+    message: `${fullName(target)} is the only active ${label}${where}. ${count} item${count === 1 ? ' is' : 's are'} `
+      + `waiting for the ${label}${where}, and ${count === 1 ? 'it' : 'they'} will keep waiting until another account holds this role. `
+      + `Add or activate another ${label}${where} first, or go on anyway.`,
+  };
+};
+
 const applyUserChanges = async (req, id, input) => {
   const target = await loadUser(id);
   if (!target) return { code: 404, body: { message: 'User not found.' } };
@@ -321,6 +390,15 @@ const applyUserChanges = async (req, id, input) => {
   }
 
   if (statusChanging) userUpdates.is_active = newActive;
+
+  /* the only active endorser of a place is being deactivated, demoted or moved */
+  if (input.confirm_last !== true) {
+    const warn = await waitingIfLast(target, {
+      active: statusChanging ? newActive : target.is_active !== false,
+      role: effectiveRole, college, department,
+    });
+    if (warn) return { code: 409, body: warn };
+  }
 
   /* Moving a researcher to another college or department while some of their submissions are
      still with the college endorsers: those go on with the new college's endorsers, at the step
@@ -417,10 +495,11 @@ const updateUser = runChange((b) => ({
   role_type:  b.role_type,  is_active: b.is_active,
   college:    b.college,    department: b.department,
   reason:     b.reason,     confirm_move: b.confirm_move === true,
+  confirm_last: b.confirm_last === true,
 }));
 
 /* PATCH /admin/users/:id/status  — kept for the Activate / Deactivate button */
-const updateUserStatus = runChange((b) => ({ is_active: b.is_active, reason: b.reason }));
+const updateUserStatus = runChange((b) => ({ is_active: b.is_active, reason: b.reason, confirm_last: b.confirm_last === true }));
 
 /* PATCH /admin/users/:id/role  — kept for older screens */
 const updateUserRole = runChange((b) => ({ role_type: b.role_type }));

@@ -257,6 +257,9 @@ const resendVerification = async (req, res) => {
 /* ── LOGIN ──
    user_roles has TWO foreign keys to users (user_id, assigned_by),
    so the join must be disambiguated with !user_roles_user_id_fkey      */
+/* a bcrypt hash of a random value nobody knows: compared against when the email is unknown */
+const DUMMY_HASH = bcrypt.hashSync(require('crypto').randomBytes(24).toString('hex'), 10);
+
 const login = async (req, res) => {
   const { email, password } = req.body;
 
@@ -301,20 +304,24 @@ const login = async (req, res) => {
       details:    { reason },
     });
 
+    /* The password is checked before anything else is said about the account, so a stranger
+       can't learn which emails exist or are deactivated. An unknown email still takes the time
+       of one password check, so it can't be told apart by how long the answer takes. */
+    const isMatch = await bcrypt.compare(String(password), user?.password || DUMMY_HASH);
+
     if (!user) {
       failedLogin('unknown_email');
+      return res.status(401).json({ message: 'Invalid email or password.' });
+    }
+
+    if (!isMatch) {
+      failedLogin(user.is_active ? 'wrong_password' : 'wrong_password_deactivated');
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
     if (!user.is_active) {
       failedLogin('account_deactivated');
       return res.status(403).json({ message: 'Your account has been deactivated.' });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      failedLogin('wrong_password');
-      return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
     // Checked AFTER the password, so strangers can't probe which emails exist

@@ -69,6 +69,7 @@ const LOGIN_REASONS = {
   wrong_password:      'Wrong password',
   unknown_email:       'Email not registered',
   account_deactivated: 'Account is deactivated',
+  wrong_password_deactivated: 'Wrong password (account is deactivated)',
   email_not_verified:  'Email not verified yet',
 };
 
