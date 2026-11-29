@@ -5,7 +5,7 @@ const { notifyRole, fullName, notifyStaff, nameAndCollege } = require('../utils/
 const { statusLabel, SUBMIT_TYPES, GRANT_TYPES, wordFor } = require('../utils/terms');
 const { checkSpotlight, attachSpotlight } = require('../utils/spotlight');
 const { readForm, readStep, saveStep, attachFormChecks } = require('../utils/formChecks');
-const { formOf, cleanFields, fieldsProblem } = require('../utils/grantForms');
+const { formOf, cleanFields, fieldsProblem, titleProblem, missingDoc } = require('../utils/grantForms');
 const { sendApprovalNotice, sendRejectionNotice } = require('../utils/approvalNotice');
 const { storeApproved } = require('../utils/autoRepository');
 const {
@@ -64,6 +64,12 @@ const getMyProposals = async (req, res) => {
      supporting[]       up to 4 supporting documents
      supporting_labels  JSON array, one label per supporting document, in the same order
    A draft is seen only by the researcher: nobody is notified and nothing is signed. */
+/* a required supporting document of the MSIRC form that will not be attached, as a 400 reply */
+const docsFail = (form, data, labels, when = 'submit') => {
+  const missing = missingDoc(form, data, labels);
+  return missing ? { message: `Please attach the ${missing} before you ${when}.`, code: 'DOCS_REQUIRED' } : null;
+};
+
 const submitProposal = async (req, res) => {
   const body    = req.body || {};
   const asDraft = String(body.save_as || '').trim().toLowerCase() === 'draft';
@@ -97,6 +103,10 @@ const submitProposal = async (req, res) => {
   if (up.error) return res.status(400).json({ message: up.error });
   if (!asDraft && !up.main) {
     return res.status(400).json({ message: 'Please attach the Main Proposal Document before you submit.', code: 'MAIN_REQUIRED' });
+  }
+  if (!asDraft && fm.form) {
+    const fail = docsFail(fm.form, fm.form_data, up.supporting.map(x => x.label));
+    if (fail) return res.status(400).json(fail);
   }
 
   let rows;
@@ -303,6 +313,11 @@ const updateDraft = async (req, res) => {
     if (!plan.ok) return res.status(400).json({ message: plan.error });
     if (submit && !plan.hasMain) {
       return res.status(400).json({ message: 'Please attach the Main Proposal Document before you submit.', code: 'MAIN_REQUIRED' });
+    }
+    if (submit && fm.form) {
+      const labels = [...plan.keep.filter(f => f.kind === 'supporting').map(f => f.label), ...up.supporting.map(x => x.label)];
+      const fail = docsFail(fm.form, fm.form_data, labels);
+      if (fail) return res.status(400).json(fail);
     }
 
     let rows;
@@ -883,6 +898,10 @@ const resubmitProposal = async (req, res) => {
     const sorted = (o) => JSON.stringify(Object.keys(o || {}).sort().map(k => [k, o[k]]));
     const formChanged = !!formData && sorted(formData) !== sorted(cleanFields(form, proposal.form_data || {}));
 
+    if (form && hasTitle) {
+      const tp = titleProblem(form, titleIn);
+      if (tp) return res.status(400).json({ message: tp, code: 'FORM_INCOMPLETE' });
+    }
     const titleChanged = hasTitle && titleIn !== proposal.title;
     const descChanged  = hasDesc  && descIn !== (proposal.description || null);
     const filesChanged = !!up.main || up.supporting.length > 0 || removeIds.length > 0;
@@ -904,6 +923,11 @@ const resubmitProposal = async (req, res) => {
     if (!plan.ok) return res.status(400).json({ message: plan.error });
     if (!plan.hasMain) {
       return res.status(400).json({ message: `Please attach the ${form ? form.docs[0].label : 'Main Proposal Document'} before you resubmit.`, code: 'MAIN_REQUIRED' });
+    }
+    if (form) {
+      const labels = [...plan.keep.filter(f => f.kind === 'supporting').map(f => f.label), ...up.supporting.map(x => x.label)];
+      const fail = docsFail(form, formData || proposal.form_data || {}, labels, 'resubmit');
+      if (fail) return res.status(400).json(fail);
     }
 
     let rows = [];

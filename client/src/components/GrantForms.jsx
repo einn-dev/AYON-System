@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { FaCheck, FaFileLines, FaArrowUpFromBracket, FaTrashCan, FaPlus, FaXmark, FaMagnifyingGlass, FaChevronDown } from '../utils/icons';
 import { ROLE_LABEL } from '../utils/terms';
 import {
-  GRANT_FORMS, formOf, formLabel, stepOf, shown, requiredDocs, AGENDA, LONG, PLAN_MONTHS, BUDGET_MAX, budgetTotals, wordsIn, MOOE_GROUPS, groupOf, mooeGroups,
+  GRANT_FORMS, formOf, formLabel, stepOf, shown, requiredDocs, todayPH, AGENDA, LONG, PLAN_MONTHS, BUDGET_MAX, budgetTotals, wordsIn, MOOE_GROUPS, groupOf, mooeGroups,
   OTHER_COLLEGE, personContact, personIssues,
 } from '../utils/grantForms';
 import { COLLEGE_DEPARTMENTS, COLLEGES } from '../data/Colleges';
@@ -513,6 +513,7 @@ export const GrantFormFields = ({ form, value, onChange, disabled = false, issue
             ) : (
               <input id={id} value={value[f.k] || ''} onChange={f.type === 'date' ? setDate(f) : set(f.k)} disabled={disabled}
                 type={f.type === 'date' ? 'date' : 'text'} maxLength={f.type === 'year' ? 4 : 200}
+                max={f.type === 'date' && f.notAfterThisYear ? `${todayPH().slice(0, 4)}-12-31` : undefined}
                 min={f.after ? value[f.after] || undefined : undefined}
                 inputMode={f.type === 'year' ? 'numeric' : undefined}
                 placeholder={f.hint || (f.type === 'year' ? 'Ex: 2026' : '')} {...bad} />

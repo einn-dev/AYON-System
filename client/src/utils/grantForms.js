@@ -275,7 +275,7 @@ const GRANT_FORMS = {
     titleLabel: 'Presentation Title', titleHint: 'Title of the paper you presented',
     fields: [
       { k: 'conference',     label: 'Presented at (name of conference)', required: true },
-      { k: 'date_presented', label: 'Presented on', type: 'date', required: true },
+      { k: 'date_presented', label: 'Presented on', type: 'date', required: true, notAfterThisYear: true },
       { k: 'organizer',      label: 'Conference Organizer', required: true },
     ],
     docs: [
@@ -346,7 +346,7 @@ const GRANT_FORMS = {
       { k: 'volume',  label: 'Volume' },
       { k: 'issue',   label: 'Issue No.' },
       { k: 'pages',   label: 'Pages' },
-      { k: 'year',    label: 'Year Published', type: 'year', required: true },
+      { k: 'year',    label: 'Year Published', type: 'year', required: true, notAfterThisYear: true },
     ],
     docs: [
       { label: 'Request Letter', required: true },
@@ -388,7 +388,7 @@ const GRANT_FORMS = {
     fields: [
       { k: 'kind',      label: 'Book or Book Chapter', type: 'select', options: ['Book', 'Book Chapter'], required: true },
       { k: 'publisher', label: 'Publisher', required: true },
-      { k: 'year',      label: 'Year', type: 'year', required: true },
+      { k: 'year',      label: 'Year', type: 'year', required: true, notAfterThisYear: true },
     ],
     docs: [
       { label: 'Request Letter', required: true },
@@ -501,6 +501,9 @@ const budgetProblem = (f, b) => {
   return '';
 };
 /* What one ordinary field needs, or '' */
+/* today's date in the Philippines (UTC+8), as YYYY-MM-DD */
+const todayPH = () => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+
 const fieldProblem = (f, raw) => {
   const v = String(raw || '').trim();
   if (f.required && !v) return `Please fill in "${f.label}".`;
@@ -517,6 +520,12 @@ const fieldProblem = (f, raw) => {
   if (f.type === 'select' && !f.options.includes(v)) return `Please choose "${f.label}".`;
   if (f.type === 'date' && Number.isNaN(Date.parse(v))) return `"${f.label}" is not a valid date.`;
   if (f.type === 'year' && !/^(19|20)\d{2}$/.test(v)) return `"${f.label}" must be a year, for example 2026.`;
+  /* presented or published: it cannot be in a later year than this year */
+  if (f.notAfterThisYear) {
+    const thisYear = Number(todayPH().slice(0, 4));
+    const year = f.type === 'date' ? Number(v.slice(0, 4)) : Number(v);
+    if (year > thisYear) return `"${f.label}" cannot be later than ${thisYear}.`;
+  }
   return '';
 };
 /* Everything the applicant still has to fix, in the order of the form:
@@ -575,6 +584,15 @@ const requiredDocs = (form, data) => {
   const out = form.docs.filter((d) => d.required).map((d) => d.label);
   if (form.no === 'SPOT' && String((data || {}).student || '').startsWith('Yes')) out.push('Faculty Waiver Form');
   return out;
+};
+
+/* The first required supporting document that is not attached, or ''.
+   labels = the labels of the supporting documents the submission will have.
+   (The main document, the form's first one, is checked separately.) */
+const missingDoc = (form, data, labels) => {
+  if (!form) return '';
+  const have = new Set((labels || []).map((l) => String(l || '').trim()));
+  return requiredDocs(form, data).filter((l) => l !== form.docs[0].label).find((l) => !have.has(l)) || '';
 };
 
 /* A note that does not stop submitting (Form 005: Personal Services against MOOE) */
@@ -671,4 +689,4 @@ const cleanStep = (step, value) => {
   return { ticks: [...new Set(ticks)], answers };
 };
 
-export { GRANT_FORMS, FORMS_OF_TYPE, FINANCIAL, AGENDA, AGENDA_OPTIONS, BUDGET_MAX, PS_SHARE, PLAN_MONTHS, LONG, MOOE_GROUPS, groupOf, mooeGroups, budgetTotals, wordsIn, OTHER_COLLEGE, personContact, personIssue, personIssues, formLabel, formOf, stepOf, shown, fieldsIssues, fieldsProblem, fieldsWarning, titleProblem, requiredDocs, awardOf, stepProblem, cleanFields, cleanStep };
+export { GRANT_FORMS, FORMS_OF_TYPE, FINANCIAL, AGENDA, AGENDA_OPTIONS, BUDGET_MAX, PS_SHARE, PLAN_MONTHS, LONG, MOOE_GROUPS, groupOf, mooeGroups, budgetTotals, wordsIn, OTHER_COLLEGE, personContact, personIssue, personIssues, formLabel, formOf, stepOf, shown, fieldsIssues, fieldsProblem, fieldsWarning, titleProblem, requiredDocs, missingDoc, awardOf, todayPH, stepProblem, cleanFields, cleanStep };

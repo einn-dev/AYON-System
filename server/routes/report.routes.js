@@ -313,6 +313,7 @@ const loadGrants = async (req, f) => {
       college:    p.college,
       type:       `${TYPE_LABEL[p.proposal_type] || p.proposal_type}${form ? ` (Form ${form.no})` : ''}`,
       status:     STATUS_LABEL[p.status] || p.status,
+      state:      p.status,                       // for the totals: approved / still in review / rejected
       amount:     award.amount,
       applied:    p.when,
     };
@@ -471,8 +472,15 @@ router.get('/:type', verifyToken, authorizeRoles(...REPORT_ROLES), async (req, r
         drawRow(doc, ['Title', 'Researcher', 'College', 'Type and Form', 'Status', 'Amount', 'Submitted'], widths, true);
         rows.forEach(g => drawRow(doc, [g.proposal, g.researcher, g.college || '—', g.type, g.status, peso(g.amount), day(g.applied)], widths));
         if (!rows.length) doc.font('Helvetica').fontSize(9).fillColor('#6b5e61').text('No grant or incentive applications match these filters.', 50);
-        const total = rows.reduce((a, g) => a + (g.amount || 0), 0);
-        drawTotal(doc, `Total Applications: ${rows.length}${total ? `   ·   Total incentive amount entered: ${peso(total)}` : ''}`);
+        /* only approved applications count as awarded; rejected amounts are left out */
+        const sum = (keep) => rows.filter(keep).reduce((a, g) => a + (g.amount || 0), 0);
+        const approved = sum(g => g.state === 'approved');
+        const inReview = sum(g => !['approved', 'rejected', 'draft'].includes(g.state));
+        drawTotal(doc, `Total Applications: ${rows.length}   ·   Total approved: ${peso(approved)}`);
+        if (inReview) {
+          doc.font('Helvetica').fontSize(9).fillColor('#6b5e61')
+            .text(`Entered on applications still in review or returned: ${peso(inReview)} (not yet approved)`, 50);
+        }
       }
       if (type === 'external') {
         const widths = [140, 80, 75, 70, 70, 60];
