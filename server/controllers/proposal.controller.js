@@ -3,7 +3,7 @@ const { logAudit } = require('../utils/audit');
 const { withOptionalColumns } = require('../utils/optionalColumns');
 const { notifyRole, fullName, notifyStaff, nameAndCollege } = require('../utils/roleNotify');
 const { statusLabel, SUBMIT_TYPES, GRANT_TYPES, wordFor } = require('../utils/terms');
-const { checkSpotlight, attachSpotlight } = require('../utils/spotlight');
+const { checkSpotlight, spotlightTaken, attachSpotlight } = require('../utils/spotlight');
 const { readForm, readStep, saveStep, attachFormChecks } = require('../utils/formChecks');
 const { formOf, cleanFields, fieldsProblem, titleProblem, missingDoc } = require('../utils/grantForms');
 const { sendApprovalNotice, sendRejectionNotice } = require('../utils/approvalNotice');
@@ -94,6 +94,10 @@ const submitProposal = async (req, res) => {
     const sp = await checkSpotlight({ needs: !!(fm.form && fm.form.needsSpotlight), raw: body.spotlight_id, userId: req.user.user_id, required: !asDraft });
     if (sp.fail) return res.status(sp.fail[0]).json(sp.fail[1]);
     spotlightId = sp.id;
+    if (!asDraft) {
+      const taken = await spotlightTaken({ spotlightId, formNo: fm.form_no, userId: req.user.user_id });
+      if (taken) return res.status(taken[0]).json(taken[1]);
+    }
   } catch (err) {
     console.error('submitProposal spotlight error:', err);
     return res.status(500).json({ message: 'Server error.' });
@@ -303,6 +307,10 @@ const updateDraft = async (req, res) => {
       raw: body.spotlight_id !== undefined ? body.spotlight_id : draft.spotlight_id,
     });
     if (sp.fail) return res.status(sp.fail[0]).json(sp.fail[1]);
+    if (submit) {
+      const taken = await spotlightTaken({ spotlightId: sp.id, formNo: fm.form_no, userId: req.user.user_id, exceptId: draft.proposal_id });
+      if (taken) return res.status(taken[0]).json(taken[1]);
+    }
 
     const up = readUpload(req);
     if (up.error) return res.status(400).json({ message: up.error });

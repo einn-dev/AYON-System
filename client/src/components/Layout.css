@@ -527,6 +527,11 @@ div.loading::before {
 .spot-item:hover { border-color: #c9d6e4; }
 .spot-item.on { border-color: #1a3a5c; background: #f0f6ff; }
 .spot-item input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #8d1b2d; margin: 0; }
+/* a Spotlight that already has an application on the same form: shown, not choosable */
+.spot-item.used { background: #f7f7f8; border-style: dashed; cursor: not-allowed; }
+.spot-item.used:hover { border-color: #e2e8f0; }
+.spot-item.used .spot-text b { color: #718096; }
+.spot-item.used .badge { background: #edf2f7; color: #718096; }
 .spot-item:focus-within { outline: 2px solid #cf9f4d; outline-offset: 2px; }
 .spot-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .spot-text b { color: #2d3748; font-size: 0.9rem; overflow-wrap: anywhere; }

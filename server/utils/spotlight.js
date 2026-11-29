@@ -31,6 +31,27 @@ const checkSpotlight = async ({ needs, raw, userId, required }) => {
   return { id };
 };
 
+/* One Form 001 and one Form 003 per Research Spotlight: another application on the same
+   form for the same Spotlight that is in review, returned or approved blocks a new one.
+   A rejected one does not, and drafts do not count. exceptId = the draft being submitted.
+   Returns null, or [httpStatus, body]. */
+const spotlightTaken = async ({ spotlightId, formNo, userId, exceptId = null }) => {
+  if (!spotlightId || !formNo) return null;
+  let q = supabase.from('research_proposals')
+    .select('proposal_id, status')
+    .eq('user_id', userId).eq('spotlight_id', spotlightId).eq('form_no', formNo)
+    .not('status', 'in', '("rejected","draft")');
+  if (exceptId) q = q.neq('proposal_id', exceptId);
+  const { data, error } = await q.limit(1);
+  if (error) throw error;
+  if (!data || !data.length) return null;
+  return [409, {
+    message: `This Research Spotlight already has a Form ${formNo} application (${data[0].status === 'approved' ? 'approved' : 'still in review or returned'}). `
+      + 'Only one is allowed per Research Spotlight. If that one was returned, fix and resubmit it instead.',
+    code: 'SPOTLIGHT_ALREADY_USED',
+  }];
+};
+
 /* adds spotlight_title to each row that has a spotlight_id */
 const attachSpotlight = async (rows) => {
   const ids = [...new Set((rows || []).map(r => r && r.spotlight_id).filter(Boolean))];
@@ -45,4 +66,4 @@ const attachSpotlight = async (rows) => {
   return rows;
 };
 
-module.exports = { checkSpotlight, attachSpotlight };
+module.exports = { checkSpotlight, spotlightTaken, attachSpotlight };

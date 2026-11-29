@@ -582,6 +582,11 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
   const spotlights = proposals
     .filter(p => p.proposal_type === 'research_spotlight' && p.status === 'approved')
     .sort((x, y) => String(x.title || '').localeCompare(String(y.title || ''), undefined, { sensitivity: 'base' }));   // A to Z
+  /* One Form 001 and one Form 003 per Research Spotlight: an application on the same form that is
+     in review, returned or approved uses it up (a rejected one or a draft does not) */
+  const usedBy = (spotId, formNo, exceptId) => proposals.find(p =>
+    String(p.spotlight_id) === String(spotId) && p.form_no === formNo && p.proposal_id !== exceptId
+    && !['rejected', 'draft'].includes(p.status));
   /* the Terminal Report card opens once one of the researcher's Internally Funded Research is approved */
   const approvedInternal = proposals.filter(p => p.proposal_type === 'internally_funded' && p.status === 'approved').length;
   const navigate = useNavigate();
@@ -689,7 +694,11 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
     setForm(cur => ({
       ...cur, proposal_type: type, form_no: no || '',
       form_data: no === cur.form_no ? cur.form_data : leader,
-      spotlight_id: f?.needsSpotlight ? (cur.spotlight_id || (spotlights.length === 1 ? String(spotlights[0].proposal_id) : '')) : '',
+      spotlight_id: f?.needsSpotlight ? (() => {
+        const free = spotlights.filter(sp => !usedBy(sp.proposal_id, no, draftId));
+        const keep = cur.spotlight_id && free.some(sp => String(sp.proposal_id) === String(cur.spotlight_id));
+        return keep ? cur.spotlight_id : (free.length === 1 ? String(free[0].proposal_id) : '');
+      })() : '',
     }));
     setAlert(null);
   };
@@ -980,14 +989,21 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
                     <p className="spot-hint">Only your Research Spotlight entries that are already Approved are listed. Choose one.</p>
                     {spotlights.map(p => {
                       const on = String(form.spotlight_id) === String(p.proposal_id);
+                      const used = usedBy(p.proposal_id, form.form_no, draftId);
                       return (
-                        <label key={p.proposal_id} className={`spot-item${on ? ' on' : ''}`}>
-                          <input type="radio" name="spotlight_id" value={p.proposal_id} checked={on} onChange={(e) => { handleChange(e); setAlert(null); }} />
+                        <label key={p.proposal_id} className={`spot-item${on ? ' on' : ''}${used ? ' used' : ''}`}
+                          title={used ? `This Research Spotlight already has a Form ${form.form_no} application.` : undefined}>
+                          <input type="radio" name="spotlight_id" value={p.proposal_id} checked={on} disabled={!!used}
+                            onChange={(e) => { handleChange(e); setAlert(null); }} />
                           <span className="spot-text">
                             <b>{p.title}</b>
-                            <small>Research Spotlight · Approved{p.submitted_at ? ` · Submitted ${shortDate(p.submitted_at)}` : ''}</small>
+                            <small>
+                              {used
+                                ? `Already has a Form ${form.form_no} application (${used.status === 'approved' ? 'Approved' : used.status === 'returned' ? 'Returned, fix and resubmit that one' : 'In review'}) · Only one is allowed`
+                                : `Research Spotlight · Approved${p.submitted_at ? ` · Submitted ${shortDate(p.submitted_at)}` : ''}`}
+                            </small>
                           </span>
-                          <span className="badge badge-green">Approved</span>
+                          {used ? <span className="badge">Already used</span> : <span className="badge badge-green">Approved</span>}
                         </label>
                       );
                     })}
