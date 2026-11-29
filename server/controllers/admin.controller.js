@@ -160,6 +160,16 @@ const createUser = async (req, res) => {
   if (!EMAIL_RE.test(emailLc)) {
     return res.status(400).json({ message: 'Please enter a valid email address.' });
   }
+  /* a researcher or college endorser belongs to a college (and a researcher or Chairperson to a department):
+     it decides who endorses their work, or whose work they endorse */
+  const collegeIn = String(college || '').trim();
+  const deptIn    = String(department || '').trim();
+  if (ROLES_NEED_COLLEGE.includes(role) && !collegeIn) {
+    return res.status(400).json({ message: 'Please choose a college for this role.' });
+  }
+  if (ROLES_NEED_DEPARTMENT.includes(role) && !deptIn) {
+    return res.status(400).json({ message: 'Please choose a department for this role.' });
+  }
   const pwProblem = passwordProblem(String(password));
   if (pwProblem) return res.status(400).json({ message: pwProblem });
 
@@ -185,8 +195,8 @@ const createUser = async (req, res) => {
         middle_name:    String(middle_name || '').trim() || null,
         last_name:      String(last_name).trim(),
         employee_id:    employee_id    || null,
-        department:     department     || null,
-        college:        college        || null,
+        department:     ROLES_NEED_DEPARTMENT.includes(role) ? deptIn : null,
+        college:        ROLES_NEED_COLLEGE.includes(role)    ? collegeIn : null,
         contact_number: contact_number || null,
       })
       .select('user_id')
@@ -291,12 +301,15 @@ const applyUserChanges = async (req, id, input) => {
   if (roleChanging) {
     if (!ROLES_NEED_COLLEGE.includes(effectiveRole))    college    = null;
     if (!ROLES_NEED_DEPARTMENT.includes(effectiveRole)) department = null;
-    if (ROLES_NEED_COLLEGE.includes(effectiveRole) && !college) {
-      return { code: 400, body: { message: 'Please choose a college for this role.' } };
-    }
-    if (ROLES_NEED_DEPARTMENT.includes(effectiveRole) && !department) {
-      return { code: 400, body: { message: 'Please choose a department for this role.' } };
-    }
+  }
+  /* the role needs a college (and maybe a department): it cannot be left empty or cleared.
+     (An older account that never had one can still be edited for other things.) */
+  const clearing = (now, was) => !now && (roleChanging || !!was);
+  if (ROLES_NEED_COLLEGE.includes(effectiveRole) && clearing(college, target.college)) {
+    return { code: 400, body: { message: 'Please choose a college for this role.' } };
+  }
+  if (ROLES_NEED_DEPARTMENT.includes(effectiveRole) && clearing(department, target.department)) {
+    return { code: 400, body: { message: 'Please choose a department for this role.' } };
   }
   if (college !== (target.college || null)) {
     userUpdates.college = college;

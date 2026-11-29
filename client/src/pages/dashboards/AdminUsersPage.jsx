@@ -253,11 +253,12 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
       setErr('First name and last name cannot be empty.');
       return;
     }
-    if (roleChanged && needsCollege && !form.college) {
+    /* the role needs a college (and maybe a department): it cannot be left empty or cleared */
+    if (needsCollege && !form.college && (roleChanged || user.college)) {
       setErr('Please choose a college for this role.');
       return;
     }
-    if (roleChanged && needsDepartment && !form.department) {
+    if (needsDepartment && !form.department && (roleChanged || user.department)) {
       setErr('Please choose a department for this role.');
       return;
     }
@@ -411,7 +412,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
           )}
 
           <div className="form-group">
-            <label>College{needsCollege && roleChanged && <span className="req"> *</span>}</label>
+            <label>College{needsCollege && <span className="req"> *</span>}</label>
             <select disabled={!needsCollege}
               value={form.college} title={form.college}
               style={needsCollege ? undefined : LOCKED_STYLE}
@@ -426,7 +427,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
             </select>
           </div>
           <div className="form-group">
-            <label>Department{needsDepartment && roleChanged && <span className="req"> *</span>}</label>
+            <label>Department{needsDepartment && <span className="req"> *</span>}</label>
             <select disabled={!needsDepartment || !form.college}
               value={form.department} title={form.department}
               style={(!needsDepartment || !form.college) ? LOCKED_STYLE : undefined}
