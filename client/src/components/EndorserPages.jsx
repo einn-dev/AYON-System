@@ -104,7 +104,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
   const queue = proposals.filter(p => isMyTurn(p, role));
   const pager = usePaged(queue);   // 10 rows a page, Previous / Next under the table
   const clean = note.trim();
-  const noteOk = clean.length >= NOTE_MIN && clean.length <= NOTE_MAX;
+  const noteOk = clean.length >= NOTE_MIN && clean.length <= NOTE_MAX;   // enough to return
 
   const open = (p) => { setSelected(p); setFormCheck(EMPTY_CHECK); setNote(''); setAlert(null); setConfirming(false); };
   const back = () => { setSelected(null); setAlert(null); setConfirming(false); };
@@ -118,12 +118,11 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
   });
 
   const send = async (decision) => {
-    if (!noteOk) {
+    /* remarks are optional to endorse, and required to return: the researcher reads them as the reason */
+    if (decision === 'returned' && !noteOk) {
       return setAlert({
         type: 'error',
-        msg: decision === 'endorsed'
-          ? `Please write your remarks (at least ${NOTE_MIN} characters) before endorsing.`
-          : `Please write what the researcher needs to fix (at least ${NOTE_MIN} characters).`,
+        msg: `Please write what the researcher needs to fix in Remarks (at least ${NOTE_MIN} characters).`,
       });
     }
     if (decision === 'endorsed') {
@@ -288,14 +287,14 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
               onChange={(v) => { setFormCheck(v); setAlert(null); }} />
             <div className="form-group">
               <label htmlFor="endorse-note">
-                Remarks <span className="req">*</span>
+                Remarks
               </label>
               <textarea id="endorse-note" rows={6} value={note} maxLength={NOTE_MAX}
                 onChange={e => { setNote(e.target.value); setAlert(null); }}
                 placeholder="A note for the next level, or what the researcher needs to fix if you return it."
                 style={{ resize: 'vertical' }} disabled={saving} />
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#8a7a7d', marginTop: 4 }}>
-                <span>Required, at least {NOTE_MIN} characters.</span>
+                <span>Optional to endorse. Required to return, at least {NOTE_MIN} characters.</span>
                 <span>{clean.length}/{NOTE_MAX}</span>
               </div>
             </div>

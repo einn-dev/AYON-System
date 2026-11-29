@@ -543,7 +543,7 @@ export const MyTerminalReportsPage = ({ proposals = [], onRefresh }) => {
 
 /* ── the Dean, Special Assistant and Director: Terminal Reports page ── */
 const ACTIONS = {
-  college_dean:      { verb: 'Endorse',  done: 'Endorsed to MSIRC', note: 'A note is required when you endorse or return.', needNote: true, sign: true },
+  college_dean:      { verb: 'Endorse',  done: 'Endorsed to MSIRC', note: 'A note is optional when you endorse, and required when you return.', needNote: false, sign: true },
   special_assistant: { verb: 'Forward to the MSIRC Director', done: 'Forwarded', note: 'Check that the cover form is complete and the report has all 11 sections.', needNote: false, sign: false },
   msric_director:    { verb: 'Accept',   done: 'Accepted', note: 'Accepting marks the research Completed and adds the report to the Research Repository.', needNote: false, sign: false },
 };

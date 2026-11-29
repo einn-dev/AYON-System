@@ -1056,7 +1056,7 @@ const resubmitProposal = async (req, res) => {
 /* ── POST endorse or return at the college level ──
    College Chairperson → College Coordinator → College Dean, in that order. Only the role whose turn it is
    can act, and only for a researcher in their own college/department.
-   A note (10–500 characters) is required both to endorse and to return.
+   A note is optional to endorse (up to 500 characters) and required to return (10–500): the researcher reads it as the reason.
    body: { decision: 'endorsed' | 'returned', remarks }
    (the older body { endorse_status: 'endorsed' | 'rejected' } still works;
     'rejected' now means "return to the researcher")                          */
@@ -1077,11 +1077,9 @@ const endorseProposal = async (req, res) => {
   }
 
   const note = String(body.remarks ?? '').trim();
-  if (note.length < NOTE_MIN) {
+  if (decision === 'returned' && note.length < NOTE_MIN) {
     return res.status(400).json({
-      message: decision === 'endorsed'
-        ? `Please write a note (at least ${NOTE_MIN} characters) before endorsing.`
-        : `Please write what the researcher needs to fix (at least ${NOTE_MIN} characters).`,
+      message: `Please write what the researcher needs to fix (at least ${NOTE_MIN} characters).`,
       code: 'NOTE_REQUIRED',
     });
   }
@@ -1158,7 +1156,7 @@ const endorseProposal = async (req, res) => {
         endorser_id:    req.user.user_id,
         endorser_role:  role,
         endorse_status: 'endorsed',
-        remarks:        note,
+        remarks:        note || null,
         date_endorsed:  now,
         round,
       });
@@ -1176,7 +1174,7 @@ const endorseProposal = async (req, res) => {
         proposal_id: Number(id),
         notif_type:  'endorsement',
         title:       `${wordFor(proposal).P} Endorsed`,
-        message:     `Your ${wordFor(proposal).p} "${proposal.title}" was endorsed by the ${ROLE_LABEL[role]}. It is now with ${whereTo}. Note: ${note}`,
+        message:     `Your ${wordFor(proposal).p} "${proposal.title}" was endorsed by the ${ROLE_LABEL[role]}. It is now with ${whereTo}.${note ? ` Note: ${note}` : ''}`,
       });
 
       if (next) {

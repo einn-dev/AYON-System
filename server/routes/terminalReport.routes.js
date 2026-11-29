@@ -346,9 +346,6 @@ router.post('/terminal-reports/:id/decision', verifyToken, authorizeRoles(...OFF
     if (decision === 'return' && remarks.length < NOTE_MIN) {
       return res.status(400).json({ message: `Please write the reason for returning it (at least ${NOTE_MIN} characters).` });
     }
-    if (decision === 'approve' && req.user.role === 'college_dean' && remarks.length < NOTE_MIN) {
-      return res.status(400).json({ message: `Please write a note (at least ${NOTE_MIN} characters) before endorsing.` });
-    }
 
     const me  = await userOf(req.user.user_id);
     const by  = `${personName(me) || ROLE_LABEL[req.user.role]} (${ROLE_LABEL[req.user.role]})`;
