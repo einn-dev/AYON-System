@@ -92,6 +92,13 @@ const validate = (body) => {
   };
 };
 
+/* a notification can only go out once the announcement is showing, or people would read it early */
+const NOT_YET = {
+  message: 'This announcement starts showing later, so a notification can\'t be sent yet. Edit it on or after its "Show from" date and tick "Also send as a notification" then.',
+  code: 'NOTIFY_NOT_YET',
+};
+const startsLater = (row) => new Date(row.show_from).getTime() > Date.now();
+
 const audienceText = (aud) => (aud && aud.length ? aud.join(', ') : 'everyone');
 
 /* In-app notification to everyone the announcement is shown to (no email). Never throws. */
@@ -175,6 +182,7 @@ router.get('/', verifyToken, authorizeRoles('admin'), async (req, res) => {
 router.post('/', verifyToken, authorizeRoles('admin'), async (req, res) => {
   const v = validate(req.body);
   if (!v.ok) return res.status(400).json({ message: v.message });
+  if ((req.body || {}).notify === true && startsLater(v.row)) return res.status(400).json(NOT_YET);
   try {
     const now = new Date().toISOString();
     const { data, error } = await supabase.from('announcements')
@@ -200,6 +208,7 @@ router.put('/:id', verifyToken, authorizeRoles('admin'), async (req, res) => {
   if (badId(req, res)) return undefined;
   const v = validate(req.body);
   if (!v.ok) return res.status(400).json({ message: v.message });
+  if ((req.body || {}).notify === true && startsLater(v.row)) return res.status(400).json(NOT_YET);
   try {
     const before = await findOne(req.params.id);
     if (!before) return res.status(404).json({ message: 'Announcement not found.' });

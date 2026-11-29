@@ -63,6 +63,9 @@ const AnnouncementForm = ({ item, onClose, onSaved }) => {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose, saving]);
 
+  /* a notification can only go out once it is showing */
+  const later = !!from && new Date(from).getTime() > Date.now();
+
   const toggleRole = (r) => setRoles(list => (list.includes(r) ? list.filter(x => x !== r) : [...list, r]));
 
   const save = async () => {
@@ -80,7 +83,7 @@ const AnnouncementForm = ({ item, onClose, onSaved }) => {
       audience: all ? [] : ROLES.filter(r => roles.includes(r)),
       show_from: new Date(from).toISOString(),
       show_until: until ? new Date(until).toISOString() : null,
-      notify,
+      notify: notify && !later,
     };
     setSaving(true);
     try {
@@ -159,10 +162,16 @@ const AnnouncementForm = ({ item, onClose, onSaved }) => {
           </div>
         </div>
 
-        <label className="ann-check" style={{ marginBottom: 14 }}>
-          <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} disabled={saving} />
+        <label className={`ann-check${later ? ' ann-off' : ''}`} style={{ marginBottom: later ? 4 : 14 }}>
+          <input type="checkbox" checked={notify && !later} onChange={(e) => setNotify(e.target.checked)} disabled={saving || later} />
           Also send as a notification {item ? '(again)' : ''}
         </label>
+        {later && (
+          <div className="ann-hint" style={{ marginBottom: 14 }}>
+            It starts showing later, so a notification can't be sent yet: people would get it before they can see the
+            announcement. Edit it on or after its "Show from" date and tick this then.
+          </div>
+        )}
 
         <div className="ann-hint" style={{ marginBottom: 6 }}>Preview</div>
         <AnnouncementCard a={{ ann_type: type, title: title.trim() || 'Title', message: message.trim() || 'Your message' }} />

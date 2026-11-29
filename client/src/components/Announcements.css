@@ -55,3 +55,6 @@
 @media (max-width: 640px) {
   .ann-roles, .ann-dates { grid-template-columns: 1fr; }
 }
+/* "Also send as a notification" while the announcement starts later */
+.ann-check.ann-off { opacity: .55; cursor: not-allowed; }
+.ann-check.ann-off input { cursor: not-allowed; }

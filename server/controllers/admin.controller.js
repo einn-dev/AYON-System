@@ -645,6 +645,9 @@ const getAuditLogs = async (req, res) => {
 };
 
 /* ── GET email log (ADMIN ONLY) ── the email body is never sent to the browser */
+/* put on a failed entry once it has been sent again successfully */
+const RESENT_MARK = 'Sent again on';
+
 const getEmailLogs = async (req, res) => {
   try {
     const { status, type, q } = req.query;
@@ -666,10 +669,12 @@ const getEmailLogs = async (req, res) => {
 
     const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const head = { count: 'exact', head: true };
-    const [sent, failed] = await Promise.all([
+    const [sent, failedAll, resent] = await Promise.all([
       countOf(supabase.from('email_logs').select('email_id', head).eq('status', 'sent').gte('created_at', weekAgo)),
       countOf(supabase.from('email_logs').select('email_id', head).eq('status', 'failed').gte('created_at', weekAgo)),
+      countOf(supabase.from('email_logs').select('email_id', head).eq('status', 'failed').like('error_message', `${RESENT_MARK}%`).gte('created_at', weekAgo)),
     ]);
+    const failed = Math.max(0, failedAll - resent);       // failed and not sent again yet
 
     return res.status(200).json({
       logs:      data || [],
@@ -692,13 +697,16 @@ const resendEmail = async (req, res) => {
   try {
     const { data: row, error } = await supabase
       .from('email_logs')
-      .select('email_id, notif_id, recipient_email, subject, body, status, email_type')
+      .select('email_id, notif_id, recipient_email, subject, body, status, email_type, error_message')
       .eq('email_id', id)
       .maybeSingle();
     if (error) throw error;
     if (!row) return res.status(404).json({ message: 'Email not found.' });
     if (row.status !== 'failed') {
       return res.status(400).json({ message: 'Only failed emails can be sent again.' });
+    }
+    if (String(row.error_message || '').startsWith(RESENT_MARK)) {
+      return res.status(400).json({ message: 'This email was already sent again. Look for the newer entry in the log.', code: 'ALREADY_RESENT' });
     }
 
     let sent = false;
@@ -738,6 +746,14 @@ const resendEmail = async (req, res) => {
       targetName: row.recipient_email,
       details:    { type: row.email_type || 'notification', sent },
     });
+
+    /* the old entry stays "Failed" (that is what happened), with a note, and it can't be sent a third time */
+    if (sent) {
+      const when = new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'Asia/Manila' });
+      const note = `${RESENT_MARK} ${when}.${row.error_message ? ` Earlier error: ${row.error_message}` : ''}`.slice(0, 500);
+      const { error: nErr } = await supabase.from('email_logs').update({ error_message: note }).eq('email_id', row.email_id);
+      if (nErr) console.error('resendEmail note failed:', nErr.message || nErr);
+    }
 
     if (!sent) {
       return res.status(502).json({

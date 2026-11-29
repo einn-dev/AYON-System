@@ -158,7 +158,10 @@ const EmailLogPage = () => {
                   </td>
                   <td className="am-muted" style={{ maxWidth: 260 }}>{l.error_message || '—'}</td>
                   <td>
-                    {l.status === 'failed' && (
+                    {l.status === 'failed' && String(l.error_message || '').startsWith('Sent again on') && (
+                      <span className="am-muted">Sent again</span>
+                    )}
+                    {l.status === 'failed' && !String(l.error_message || '').startsWith('Sent again on') && (
                       <button className="btn btn-primary btn-sm"
                         disabled={sending === l.email_id} onClick={() => resend(l)}>
                         {sending === l.email_id ? 'Sending…' : 'Resend'}
