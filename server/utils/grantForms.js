@@ -680,11 +680,15 @@ const cleanFields = (form, data) => {
   return out;
 };
 const cleanStep = (step, value) => {
-  const ticks = ((value && value.ticks) || []).filter((k) => (step.items || []).some((it) => it.k === k));
+  /* a request may send anything: only a list of ticks and an object of answers are read,
+     so a malformed checklist ends as "please tick…" instead of a server error */
+  const rawTicks = Array.isArray(value && value.ticks) ? value.ticks : [];
+  const rawAnswers = value && value.answers && typeof value.answers === 'object' && !Array.isArray(value.answers) ? value.answers : {};
+  const ticks = rawTicks.filter((k) => typeof k === 'string' && (step.items || []).some((it) => it.k === k));
   const answers = {};
   [...(step.choices || []), ...(step.inputs || [])].forEach((q) => {
-    const v = String(((value && value.answers) || {})[q.k] || '').trim().slice(0, 200);
-    if (v && shown(q, (value && value.answers) || {})) answers[q.k] = v;
+    const v = String(rawAnswers[q.k] ?? '').trim().slice(0, 200);
+    if (v && shown(q, rawAnswers)) answers[q.k] = v;
   });
   return { ticks: [...new Set(ticks)], answers };
 };
