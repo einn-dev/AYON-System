@@ -40,14 +40,20 @@ router.patch('/read-all', verifyToken, async (req, res) => {
 
 /* ── PATCH mark as read ── */
 router.patch('/:id/read', verifyToken, async (req, res) => {
+  const id = String(req.params.id || '');
+  /* a whole number that fits the column; anything else is no notification of anyone's */
+  if (!/^\d{1,9}$/.test(id)) return res.status(404).json({ message: 'Notification not found.' });
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('notifications')
       .update({ is_read: true })
-      .eq('notif_id', req.params.id)
-      .eq('user_id',  req.user.user_id);
+      .eq('notif_id', id)
+      .eq('user_id',  req.user.user_id)
+      .select('notif_id');
 
     if (error) throw error;
+    /* someone else's notification looks the same as one that does not exist */
+    if (!data || !data.length) return res.status(404).json({ message: 'Notification not found.' });
     return res.status(200).json({ message: 'Marked as read.' });
   } catch (err) {
     console.error('Mark read error:', err);
