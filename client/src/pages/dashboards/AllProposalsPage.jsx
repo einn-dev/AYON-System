@@ -376,7 +376,7 @@ const AllProposalsPage = () => {
                   <th>Status</th>
                   <th>Waiting On</th>
                   <th>Days Waiting</th>
-                  <th></th>
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

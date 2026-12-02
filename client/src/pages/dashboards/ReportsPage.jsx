@@ -116,7 +116,7 @@ const Path = ({ waiting, bind }) => {
   const returned = waiting[waiting.length - 1];
   const Group = ({ title, steps, color, ink }) => (
     <div className="rp-path-group">
-      <h4 style={{ color: ink || color }}>{title}</h4>
+      <h3 style={{ color: ink || color }}>{title}</h3>
       <ol className="rp-path">
         {steps.map(s => (
           <li key={s.label} className={s.count ? 'has' : ''} style={{ '--pc': color }} tabIndex={0}
@@ -386,13 +386,13 @@ const ReportsPage = () => {
               <div><span>Colleges</span><b>{ext.colleges}</b></div>
             </div>
             <div className="rp-ext-col">
-              <h4>By College</h4>
+              <h3>By College</h3>
               {ext.total
                 ? <HBars rows={ext.by_college.map(c => ({ name: c.name, count: c.count }))} total={ext.total} bind={bind} color={EXT_COLOR} />
                 : <div className="ps-empty">No external research in these filters.</div>}
             </div>
             <div className="rp-ext-col">
-              <h4>SDGs hit</h4>
+              <h3>SDGs hit</h3>
               {ext.by_sdg.length ? (
                 <ul className="rp-sdgs">
                   {ext.by_sdg.map(({ sdg, count }) => {

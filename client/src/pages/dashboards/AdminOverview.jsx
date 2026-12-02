@@ -118,6 +118,8 @@ const AdminOverview = ({ users }) => {
       )}
 
       <div className={loading && data ? 'ao-loading' : undefined}>
+        {/* a heading only screen readers read, so the headings below sit under a level 2 */}
+        <h2 className="sr-only">Proposal statistics</h2>
         <StageOverview total={total} stages={stages} bind={bind}
           totalLabel={`submitted, ${(RANGES.find(r => r.value === range) || RANGES[0]).label.toLowerCase()}`}
           extra={(
@@ -170,7 +172,7 @@ const AdminOverview = ({ users }) => {
                   <th>College</th>
                   <th>Stage</th>
                   <th>Waiting</th>
-                  <th></th>
+                  <th><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>

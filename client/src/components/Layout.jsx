@@ -178,6 +178,11 @@ const Layout = ({ children, navItems, role }) => {
 
   return (
     <div className={['layout', collapsed && !phone && 'collapsed', phone && 'phone', menuOpen && 'menu-open'].filter(Boolean).join(' ')}>
+      {/* keyboard users: the first Tab shows this link, which jumps past the menu and top bar */}
+      <a href="#main-content" className="skip-link"
+        onClick={(e) => { e.preventDefault(); document.getElementById('main-content')?.focus(); }}>
+        Skip to main content
+      </a>
       {/* ── Sidebar ── */}
       <aside className="sidebar" id="ayon-menu" aria-label="Main menu">
         <div className="sidebar-header">
@@ -245,7 +250,7 @@ const Layout = ({ children, navItems, role }) => {
         <AnnouncementBanner />
         {!onProfile && <div className="sig-notice-wrap"><SignatureNotice /></div>}
         {/* /<role>/help shows the Help and User Guide (the ? button in the top bar) */}
-        <div className={`page-anim${pageIn ? ' is-in' : ''}`}>
+        <div className={`page-anim${pageIn ? ' is-in' : ''}`} id="main-content" tabIndex={-1}>
           {location.pathname.replace(/\/+$/, '') === `${helpBase}/help` ? <HelpPage />
             : onProfile ? <ProfilePage roleLabel={role} />
             : children}

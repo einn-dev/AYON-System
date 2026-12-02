@@ -1,368 +1,320 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { FaCirclePlus, FaFileLines, FaArrowUpRightFromSquare, FaDownload } from '../utils/icons';
+import './ProposalFiles.css';
 import API from '../services/authService';
-import { TYPE_LABEL, RESEARCH_TYPES, GRANT_TYPES } from '../utils/terms';
-import './ProposalStats.css';
+import { GrantFormView, mainDocLabel } from './GrantForms';
 
 /* ─────────────────────────────────────────────────────────────
-   Submission Statistics: a dashboard section built from the proposals
-   the person can already see (no extra request to the server).
-     <ProposalStats proposals={list} groupBy="college" />
-   groupBy: 'college' (MSIRC offices), 'department' (College Dean and Coordinator),
-            or null (College Chairperson: no group chart)
-
-   One picture per question, nothing repeated:
-     Where they stand   total, one bar split by stage, and the approval rate
-     When               submissions per month (one year) or per year
-     What               each type in its own color
-     Who                by college or department
-     Type by year       only when there are two or more years to compare
+   The documents of a proposal.
+     <ProposalFiles proposal={p} />       read-only list (every page that opens a proposal)
+     <DocumentsEditor value onChange />   choose / replace / remove documents (researcher)
+   A proposal has one Main Proposal Document (required to submit) and up to
+   MAX_SUPPORTING supporting documents, each with a label.
    ───────────────────────────────────────────────────────────── */
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const YEARS_SHOWN = 5;
-
-/* each type keeps its own color everywhere (fixed order, checked for color blindness) */
-export const OFFERED = [...RESEARCH_TYPES, ...GRANT_TYPES];
-export const TYPE_COLOR = {
-  research_spotlight:    '#2a78d6',
-  internally_funded:     '#eb6834',
-  travel_subsidy:        '#1baf7a',
-  oral_presentation:     '#eda100',
-  publication_incentive: '#e87ba4',
-};
-export const OLD_TYPE_COLOR = '#8a8a86';     // types no longer offered, shown only if records still use them
-
-/* where a submission stands, in the order it moves */
-const STAGES = [
-  { k: 'college',  label: 'With the college', color: '#2a78d6', statuses: ['for_endorsement'] },
-  { k: 'msirc',    label: 'With MSIRC',       color: '#6250d6', statuses: ['submitted', 'under_review', 'endorsed'] },
-  { k: 'returned', label: 'Returned',         color: '#eda100', statuses: ['returned'] },
-  { k: 'approved', label: 'Approved',         color: '#0ca30c', statuses: ['approved'] },
-  { k: 'rejected', label: 'Rejected',         color: '#d03b3b', statuses: ['rejected'] },
+export const MAX_MB         = 10;
+export const MAX_SUPPORTING = 4;
+export const MAIN_LABEL     = 'Main Proposal Document';
+export const OTHER          = 'Other';
+export const LABELS = [
+  'Line-Item Budget', 'Endorsement Letter', 'Curriculum Vitae',
+  'Ethics Clearance', 'Certificate of Acceptance', OTHER,
 ];
-/* { status: count } -> the five stages with their counts */
-export const stagesOf = (byStatus = {}) => STAGES.map(s => ({ ...s, count: s.statuses.reduce((a, st) => a + (Number(byStatus[st]) || 0), 0) }));
+const LABEL_MAX = 60;
+const ALLOWED   = ['pdf', 'doc', 'docx'];
 
-const whenOf = (p) => p.submitted_at || p.created_at || null;
-const yearOf = (p) => (whenOf(p) ? new Date(whenOf(p)).getFullYear() : null);
-const pct    = (a, b) => (b ? Math.round((a / b) * 100) : 0);
-const plural = (n, w = 'submission') => `${n} ${w}${n === 1 ? '' : 's'}`;
+/* Files are stored as full web addresses; older records may hold a server path */
+const rawHref = (fp) => (/^https?:\/\//i.test(fp || '') ? fp : `http://localhost:5000/${fp}`);
+const isWord  = (fp) => /\.docx?$/i.test(String(fp || '').split('?')[0]);
 
-/* External Research: externally funded research uploaded to the Research Repository.
-   It has no approval steps, so it is counted beside the submissions, not in their stages. */
-export const EXT_COLOR = '#127b8f';
-const EXT_NAME = 'External Research (uploaded)';
-const extYear = (x) => (x.uploaded_at ? new Date(x.uploaded_at).getFullYear() : null);
-const peso = (v) => `₱${Number(v || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/* The link behind every "View" button: it opens in a new tab.
+   A PDF opens as it is. A browser cannot show a Word file (it downloads it), so a
+   Word file opens in Microsoft's online viewer, which reads it from its public link. */
+export const fileHref = (fp) => {
+  const url = rawHref(fp);
+  return isWord(fp) && /^https:\/\//i.test(url)
+    ? `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`
+    : url;
+};
 
-/* small hover note that follows the mouse */
-export const useTip = () => {
-  const [tip, setTip] = useState(null);
-  const bind = (title, text) => ({
-    onMouseMove:  (e) => setTip({ x: e.clientX + 14, y: e.clientY + 14, title, text }),
-    onMouseLeave: () => setTip(null),
-    /* keyboard: show the same tip under the bar while it has focus */
-    onFocus:      (e) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ x: r.left, y: r.bottom + 8, title, text }); },
-    onBlur:       () => setTip(null),
-  });
-  const node = tip && (
-    <div className="ps-tip" style={{ left: tip.x, top: tip.y }} role="tooltip">
-      <b>{tip.title}</b>{tip.text}
+/* The link behind "Download": saves the file itself (Supabase sends it as a download with ?download=) */
+export const downloadHref = (fp, name) => {
+  const url = rawHref(fp);
+  if (!/supabase\.co\/storage\//i.test(url)) return url;
+  const file = name || decodeURIComponent(url.split('?')[0].split('/').pop() || 'document');
+  return `${url}${url.includes('?') ? '&' : '?'}download=${encodeURIComponent(file)}`;
+};
+
+/* Files are private: the server checks who is asking and gives a link that works for a few minutes.
+   Returns that link, or the stored one when it is not in our storage. */
+const isStorage = (fp) => /\/storage\/v1\/object\//i.test(String(fp || ''));
+export const fileLink = async (fp, download) => {
+  if (!isStorage(fp)) return download ? downloadHref(fp, download) : rawHref(fp);
+  const res = await API.get('/files/link', { params: { path: fp, ...(download ? { download } : {}) } });
+  return res.data.url;
+};
+const linkError = (err) => (err?.response?.status === 401 ? 'Please sign in to open this file.'
+  : err?.response?.status === 403 ? 'You cannot open this file.'
+  : 'Could not open the file. Please try again.');
+
+/* View + Download, side by side */
+export const FileButtons = ({ path, name, label = 'document', small = true }) => {
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  if (!path) return null;
+  const fileName = name || decodeURIComponent(String(path).split('?')[0].split('/').pop() || 'document');
+
+  /* the new tab opens right away (so the browser does not block it), then gets the link */
+  const view = async () => {
+    setErr(''); setBusy('view');
+    const tab = window.open('', '_blank');
+    try {
+      const url = await fileLink(path);
+      const href = isWord(path) && /^https:\/\//i.test(url)
+        ? `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(url)}`
+        : url;
+      if (tab) { tab.opener = null; tab.location.href = href; } else window.location.href = href;
+    } catch (e) {
+      if (tab) tab.close();
+      setErr(linkError(e));
+    } finally { setBusy(''); }
+  };
+  const download = async () => {
+    setErr(''); setBusy('download');
+    try {
+      const url = await fileLink(path, fileName);
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName; a.rel = 'noreferrer';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {
+      setErr(linkError(e));
+    } finally { setBusy(''); }
+  };
+
+  return (
+    <span className="pf-btns">
+      <button type="button" className={`btn btn-outline ${small ? 'btn-sm' : ''}`} onClick={view} disabled={!!busy} aria-label={`View ${label} in a new tab`}>
+        {busy === 'view' ? 'Opening…' : <>View <FaArrowUpRightFromSquare className="ic-r" /></>}
+      </button>
+      <button type="button" className={`btn btn-outline ${small ? 'btn-sm' : ''}`} onClick={download} disabled={!!busy} aria-label={`Download ${label}`}>
+        <FaDownload className="ic" />{busy === 'download' ? 'Preparing…' : 'Download'}
+      </button>
+      {err && <span role="alert" style={{ flexBasis: '100%', color: '#c53030', fontSize: '0.78rem' }}>{err}</span>}
+    </span>
+  );
+};
+
+const extOf  = (name) => String(name || '').split('?')[0].split('.').pop().toLowerCase();
+const nameOf = (f) => f.file_name || decodeURIComponent(String(f.file_path || '').split('?')[0].split('/').pop() || 'Document');
+export const sizeText = (n) => {
+  const b = Number(n);
+  if (!b) return '';
+  return b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+};
+
+/* The list to show: proposal.files (from the server), or the older single file_path */
+export const filesOf = (p) => {
+  if (Array.isArray(p?.files) && p.files.length) return p.files;
+  return p?.file_path ? [{ file_id: null, kind: 'main', label: MAIN_LABEL, file_path: p.file_path }] : [];
+};
+
+/* ── Read-only list ── */
+export const ProposalFiles = ({ proposal, files, title = 'Documents', compact = false }) => {
+  const list = files || filesOf(proposal);
+  const mainLabel = mainDocLabel(proposal) || MAIN_LABEL;      // an MSIRC form names its own main document
+  return (
+    <div className={`pf ${compact ? 'pf-compact' : ''}`}>
+      <GrantFormView proposal={proposal} />
+      {/* Travel Subsidy and Oral Presentation: the approved Research Spotlight it is for */}
+      {proposal?.spotlight_title && (
+        <p className="pf-spotlight"><b>For Research Spotlight:</b> {proposal.spotlight_title}</p>
+      )}
+      {title && <p className="pf-title">{title}{list.length > 0 && <span> ({list.length})</span>}</p>}
+      {list.length === 0 ? (
+        <p className="pf-none">No documents attached.</p>
+      ) : (
+        <ul className="pf-list">
+          {list.map((f, i) => (
+            <li key={f.file_id || `${f.kind}-${i}`}>
+              <FaFileLines className="pf-ic" aria-hidden="true" />
+              <div className="pf-text">
+                <b>{f.kind === 'main' ? mainLabel : f.label}</b>
+                <small>{nameOf(f)}{sizeText(f.file_size) ? ` · ${sizeText(f.file_size)}` : ''}</small>
+              </div>
+              <FileButtons path={f.file_path} name={f.file_name} label={f.kind === 'main' ? mainLabel : f.label} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-  return [bind, node];
 };
 
-/* horizontal bars, each row its own color (or one color for all) */
-export const HBars = ({ rows, total, bind, color }) => {
-  const max = Math.max(1, ...rows.map(r => r.count));
-  if (!total) return <div className="ps-empty">Nothing submitted yet.</div>;
-  return (
-    <ul className="ps-hbars">
-      {rows.map(r => (
-        <li key={r.name} className="ps-hbar" tabIndex={0} aria-label={`${r.name}: ${r.count}`}
-          {...bind(r.name, `${plural(r.count)} · ${pct(r.count, total)}% of ${total}`)}>
-          <span className="ps-hbar-name">
-            <i className="ps-dot" style={{ background: r.color || color }} aria-hidden="true" />{r.name}
-          </span>
-          <span className="ps-hbar-track">
-            <span className="ps-hbar-bar" style={{ width: `${Math.max(r.count ? 3 : 0, (r.count / max) * 82)}%`, background: r.color || color }} />
-            <span className="ps-hbar-val">{r.count}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
+/* ── Editor state ──
+   { main: { existing, file }, rows: [{ key, existing, file, choice, custom }], removed: [file_id] } */
+let seq = 0;
+const key = () => `r${++seq}`;
+
+export const docsFromFiles = (files) => {
+  const list = files || [];
+  const main = list.find(f => f.kind === 'main') || null;
+  return {
+    main:    { existing: main, file: null },
+    rows:    list.filter(f => f.kind !== 'main' && f.file_id)
+                 .map(f => ({ key: key(), existing: f, file: null, choice: f.label, custom: '' })),
+    removed: [],
+  };
 };
 
-/* columns over time, one color */
-export const Columns = ({ cols, bind, caption }) => {
-  const top = Math.max(1, ...cols.map(c => c.count));
+const labelOf = (r) => (r.existing ? r.existing.label : (r.choice === OTHER ? r.custom.trim() : r.choice));
+
+/* A reason the documents cannot be sent yet, or '' */
+export const docsProblem = (v, { needMain }) => {
+  if (needMain && !v.main.existing && !v.main.file) return 'Please attach the Main Proposal Document.';
+  if (v.rows.length > MAX_SUPPORTING) return `You can attach at most ${MAX_SUPPORTING} supporting documents.`;
+  for (const r of v.rows) {
+    if (!r.existing && !r.file) return 'Choose a file for each supporting document, or remove the empty row.';
+    if (!r.existing && r.choice === OTHER && !r.custom.trim()) return 'Type a label for the supporting document marked "Other".';
+    if (labelOf(r).length > LABEL_MAX) return `A document label must be ${LABEL_MAX} characters or fewer.`;
+  }
+  return '';
+};
+
+/* Puts the document changes into the FormData sent to the server */
+export const appendDocs = (data, v) => {
+  if (v.main.file) data.append('file', v.main.file);
+  const labels = [];
+  const remove = [...v.removed];
+  v.rows.forEach(r => {
+    if (!r.file) return;
+    data.append('supporting', r.file);
+    labels.push(labelOf(r));
+    if (r.existing?.file_id) remove.push(r.existing.file_id);     // replaced: the old one goes
+  });
+  if (labels.length) data.append('supporting_labels', JSON.stringify(labels));
+  if (remove.length) data.append('remove_files', JSON.stringify(remove));
+};
+
+/* "Main Proposal Document replaced", "Line-Item Budget added", ... */
+export const docsChanges = (v) => {
+  const out = [];
+  if (v.main.file) out.push(v.main.existing ? 'Main Proposal Document replaced' : 'Main Proposal Document attached');
+  v.rows.forEach(r => {
+    if (r.file && r.existing) out.push(`${r.existing.label} replaced`);
+    else if (r.file) out.push(`${labelOf(r) || 'Supporting document'} added`);
+  });
+  if (v.removed.length) out.push(`${v.removed.length} supporting document${v.removed.length === 1 ? '' : 's'} removed`);
+  return out;
+};
+
+/* Labels of the documents that will be there after saving (for the review box) */
+export const docsSummary = (v) => [
+  ...(v.main.existing || v.main.file ? [MAIN_LABEL] : []),
+  ...v.rows.filter(r => r.existing || r.file).map(r => labelOf(r) || 'Supporting document'),
+];
+
+/* ── Editor ── */
+/* mainLabel and labels let other pages (External Research) name their own documents */
+export const DocumentsEditor = ({ value, onChange, onError, disabled = false, mainLabel = MAIN_LABEL, labels = LABELS }) => {
+  const mainRef = useRef(null);
+  const rowRefs = useRef({});
+
+  const check = (f) => {
+    if (!f) return false;
+    if (!ALLOWED.includes(extOf(f.name))) { onError?.('Only PDF, DOC or DOCX files are allowed.'); return false; }
+    if (f.size > MAX_MB * 1024 * 1024)    { onError?.(`"${f.name}" is too large. The limit is ${MAX_MB} MB per file.`); return false; }
+    onError?.('');
+    return true;
+  };
+  const pick = (e, apply) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';                       // lets the same file be chosen again
+    if (check(f)) apply(f);
+  };
+  const setRow = (k, patch) => onChange({ ...value, rows: value.rows.map(r => (r.key === k ? { ...r, ...patch } : r)) });
+  const removeRow = (r) => onChange({
+    ...value,
+    rows: value.rows.filter(x => x.key !== r.key),
+    removed: r.existing?.file_id ? [...value.removed, r.existing.file_id] : value.removed,
+  });
+  const addRow = () => onChange({ ...value, rows: [...value.rows, { key: key(), existing: null, file: null, choice: labels[0], custom: '' }] });
+
+  const full = value.rows.length >= MAX_SUPPORTING;
+  const m = value.main;
+
   return (
-    <>
-      <div className="ps-cols" role="group" aria-label={caption}>
-        {[25, 50, 75].map(p => <div key={p} className="ps-gridline" style={{ bottom: `${p}%` }} />)}
-        {cols.map(c => (
-          <div key={c.key} className="ps-col" tabIndex={0} role="img" aria-label={`${c.long || c.label}: ${plural(c.count)}`}
-            {...bind(c.long || c.label, plural(c.count))}>
-            {c.count > 0 && <span className="ps-col-cap">{c.count}</span>}
-            <div className={`ps-col-bar${c.count ? '' : ' zero'}`} style={{ height: `${(c.count / top) * 86}%` }} />
+    <div className="pf-edit">
+      <div className="pf-rows">
+        {/* the main document */}
+        <div className="pf-row">
+          <div className="pf-cell-label"><span><b>{mainLabel}</b> <span className="pf-req" title="Required to submit">*</span></span></div>
+          <div className="pf-cell-file">
+            {m.file ? <><FaFileLines className="pf-ic" /> {m.file.name} <small>· {sizeText(m.file.size)}{m.existing ? ' · replaces the saved file' : ''}</small></>
+              : m.existing ? <><FaFileLines className="pf-ic" /> <a href={fileHref(m.existing.file_path)} target="_blank" rel="noreferrer">{nameOf(m.existing)}</a> <small>· saved</small></>
+              : <span className="pf-empty">No file chosen</span>}
+          </div>
+          <div className="pf-cell-acts">
+            {m.file && m.existing && (
+              <button type="button" className="btn btn-outline btn-sm" disabled={disabled}
+                onClick={() => onChange({ ...value, main: { ...m, file: null } })}>Undo</button>
+            )}
+            <button type="button" className="btn btn-outline btn-sm" disabled={disabled}
+              onClick={() => mainRef.current?.click()}>{m.file || m.existing ? 'Replace' : 'Choose File'}</button>
+            <input ref={mainRef} type="file" accept=".pdf,.doc,.docx" hidden
+              onChange={e => pick(e, f => onChange({ ...value, main: { ...m, file: f } }))} />
+          </div>
+        </div>
+
+        {/* Supporting documents */}
+        {value.rows.map((r, i) => (
+          <div className="pf-row" key={r.key}>
+            <div className="pf-cell-label">
+              {r.existing ? (
+                <b>{r.existing.label}</b>
+              ) : (
+                <>
+                  <select className="search-input pf-select" value={r.choice} disabled={disabled}
+                    aria-label={`Label of supporting document ${i + 1}`}
+                    onChange={e => setRow(r.key, { choice: e.target.value })}>
+                    {labels.map(l => <option key={l} value={l}>{l === OTHER ? 'Other (type your own)' : l}</option>)}
+                  </select>
+                  {r.choice === OTHER && (
+                    <input className="search-input pf-select" placeholder="Label, e.g. Letter of Intent" maxLength={LABEL_MAX}
+                      value={r.custom} disabled={disabled} aria-label={`Own label of supporting document ${i + 1}`}
+                      onChange={e => setRow(r.key, { custom: e.target.value })} />
+                  )}
+                </>
+              )}
+            </div>
+            <div className="pf-cell-file">
+              {r.file ? <><FaFileLines className="pf-ic" /> {r.file.name} <small>· {sizeText(r.file.size)}{r.existing ? ' · replaces the saved file' : ''}</small></>
+                : r.existing ? <><FaFileLines className="pf-ic" /> <a href={fileHref(r.existing.file_path)} target="_blank" rel="noreferrer">{nameOf(r.existing)}</a> <small>· saved</small></>
+                : <span className="pf-empty">No file chosen</span>}
+            </div>
+            <div className="pf-cell-acts">
+              <button type="button" className="btn btn-outline btn-sm" disabled={disabled}
+                onClick={() => rowRefs.current[r.key]?.click()}>{r.file || r.existing ? 'Replace' : 'Choose File'}</button>
+              <button type="button" className="btn btn-sm pf-remove" disabled={disabled}
+                onClick={() => removeRow(r)}>Remove</button>
+              <input ref={el => { rowRefs.current[r.key] = el; }} type="file" accept=".pdf,.doc,.docx" hidden
+                onChange={e => pick(e, f => setRow(r.key, { file: f }))} />
+            </div>
           </div>
         ))}
       </div>
-      <div className="ps-xlabels">{cols.map(c => <span key={c.key}>{c.label}</span>)}</div>
-    </>
-  );
-};
 
-/* the approval rate as a ring */
-export const Ring = ({ value, label }) => {
-  const r = 34; const c = 2 * Math.PI * r;
-  return (
-    <svg className="ps-ring" viewBox="0 0 84 84" role="img" aria-label={label}>
-      <circle cx="42" cy="42" r={r} className="ps-ring-bg" />
-      {value > 0 && (
-        <circle cx="42" cy="42" r={r} className="ps-ring-fg"
-          strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 42 42)" />
-      )}
-      <text x="42" y="47" textAnchor="middle" className="ps-ring-text">{label === 'none' ? '—' : `${value}%`}</text>
-    </svg>
-  );
-};
-
-/* Where they stand: the total, one bar split by stage, and the approval rate.
-   extra: one more figure on the right (the Administrator's average days to a decision) */
-export const StageOverview = ({ total, totalLabel, stages, bind, extra = null }) => {
-  const approved = stages.find(s => s.k === 'approved').count;
-  const decided = approved + stages.find(s => s.k === 'rejected').count;
-  return (
-    <div className={`ps-card ps-overview${extra ? ' has-extra' : ''}`}>
-      <div className="ps-ov-total">
-        <span className="ps-ov-num">{total}</span>
-        <span className="ps-ov-label">{totalLabel}</span>
+      <div className="pf-foot">
+        <button type="button" className="btn btn-outline btn-sm" onClick={addRow} disabled={disabled || full}>
+          <FaCirclePlus className="ic" />Add Supporting Document
+        </button>
+        <span>
+          PDF, DOC or DOCX, up to {MAX_MB} MB each. {full
+            ? `That is the most (${MAX_SUPPORTING} supporting documents).`
+            : `Up to ${MAX_SUPPORTING} supporting documents.`}
+        </span>
       </div>
-      <div className="ps-ov-stages">
-        <h3>Where they stand</h3>
-        {total ? (
-          <>
-            <div className="ps-stack" role="group"
-              aria-label={stages.filter(s => s.count).map(s => `${s.label} ${s.count}`).join(', ')}>
-              {stages.filter(s => s.count).map(s => (
-                <span key={s.k} className="ps-seg" tabIndex={0} role="img" style={{ flexGrow: s.count, background: s.color }}
-                  aria-label={`${s.label}: ${plural(s.count)}, ${pct(s.count, total)}%`}
-                  {...bind(s.label, `${plural(s.count)} · ${pct(s.count, total)}%`)} />
-              ))}
-            </div>
-            <ul className="ps-legend">
-              {stages.map(s => (
-                <li key={s.k} className={s.count ? '' : 'none'}>
-                  <i style={{ background: s.color }} aria-hidden="true" />
-                  <span>{s.label}</span><b>{s.count}</b>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : <div className="ps-empty">Nothing submitted yet.</div>}
-      </div>
-      <div className="ps-ov-rate">
-        <Ring value={pct(approved, decided)} label={decided ? `${pct(approved, decided)}% approved` : 'none'} />
-        <div>
-          <span className="ps-ov-label strong">Approval rate</span>
-          <span className="ps-ov-label">{decided ? `${approved} of ${decided} decided` : 'nothing decided yet'}</span>
-        </div>
-      </div>
-      {extra && <div className="ps-ov-extra">{extra}</div>}
     </div>
   );
 };
 
-/* externalFrom: where to read External Research ('/external' for the MSIRC offices,
-   '/external/college' for the college offices); leave it out to show none */
-const ProposalStats = ({ proposals = [], groupBy = 'college', title = 'Submission Statistics', externalFrom = '' }) => {
-  const [year, setYear] = useState('all');
-  const [bind, tipNode] = useTip();
-  const [external, setExternal] = useState([]);
-  useEffect(() => {
-    if (!externalFrom) return undefined;
-    let live = true;
-    API.get(externalFrom)
-      .then((res) => { if (live) setExternal(res.data?.items || []); })
-      .catch(() => { if (live) setExternal([]); });              // the statistics still show without it
-    return () => { live = false; };
-  }, [externalFrom]);
-
-  /* drafts are not submitted, so they are not counted */
-  const all = useMemo(() => proposals.filter(p => p.status !== 'draft'), [proposals]);
-
-  const years = useMemo(() => {
-    const ys = [...new Set([...all.map(yearOf), ...external.map(extYear)].filter(Boolean))].sort((a, b) => b - a);
-    return ys.length ? ys : [new Date().getFullYear()];
-  }, [all, external]);
-  const extList = year === 'all' ? external : external.filter(x => extYear(x) === Number(year));
-  const extFunding = extList.reduce((a, x) => a + (Number(x.funding_amount) || 0), 0);
-
-  const list = year === 'all' ? all : all.filter(p => yearOf(p) === Number(year));
-  const total = list.length;
-  const byStatus = {};
-  list.forEach(p => { byStatus[p.status] = (byStatus[p.status] || 0) + 1; });
-  const stages = stagesOf(byStatus);
-
-  /* per month when one year is shown (or all the records are from one year), otherwise per year */
-  const oneYear = year !== 'all' ? Number(year) : (years.length === 1 ? years[0] : null);
-  const cols = oneYear
-    ? MONTHS.map((m, i) => ({
-        key: m, label: m, long: `${m} ${oneYear}`,
-        count: all.filter(p => yearOf(p) === oneYear && new Date(whenOf(p)).getMonth() === i).length,
-      }))
-    : [...years].slice(0, YEARS_SHOWN).reverse().map(y => ({
-        key: y, label: String(y), long: `Year ${y}`, count: all.filter(p => yearOf(p) === y).length,
-      }));
-
-  /* the types offered now, plus an older type only if some records still use it */
-  const typeOrder = Object.keys(TYPE_LABEL).filter(t => OFFERED.includes(t) || all.some(p => p.proposal_type === t));
-  const byType = [
-    ...typeOrder.map(t => ({
-      name: TYPE_LABEL[t], color: TYPE_COLOR[t] || OLD_TYPE_COLOR, count: list.filter(p => p.proposal_type === t).length,
-    })),
-    ...(externalFrom ? [{ name: EXT_NAME, color: EXT_COLOR, count: extList.length }] : []),
-  ];
-  let extGroups = [];
-  if (externalFrom && groupBy) {
-    const counts = {};
-    extList.forEach(x => { const g = x[groupBy] || 'Not set'; counts[g] = (counts[g] || 0) + 1; });
-    extGroups = Object.entries(counts).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
-  }
-
-  let byGroup = null;
-  if (groupBy) {
-    const counts = {};
-    list.forEach(p => { const g = p[groupBy] || 'Not set'; counts[g] = (counts[g] || 0) + 1; });
-    const sorted = Object.entries(counts).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count);
-    byGroup = sorted.length > 7
-      ? [...sorted.slice(0, 6), { name: `Other ${groupBy === 'college' ? 'colleges' : 'departments'}`, count: sorted.slice(6).reduce((a, r) => a + r.count, 0) }]
-      : sorted;
-  }
-
-  /* type x year table: only worth showing with two or more years */
-  const tableYears = [...years].slice(0, YEARS_SHOWN).reverse();
-  const cell = (t, y) => all.filter(p => p.proposal_type === t && yearOf(p) === y).length;
-  const cellMax = Math.max(1, ...typeOrder.flatMap(t => tableYears.map(y => cell(t, y))));
-  const shade = (n) => (n ? `rgba(42, 120, 214, ${0.1 + (n / cellMax) * 0.45})` : 'transparent');
-
-  return (
-    <section className="ps" aria-labelledby="ps-title">
-      <div className="ps-head">
-        <div>
-          <h2 id="ps-title">{title}</h2>
-          <p>Research proposals and applications together. Drafts are not counted.{externalFrom ? ' External Research has no approval steps, so it is counted on its own.' : ''}</p>
-        </div>
-        <label className="ps-field">
-          Year
-          <select value={year} onChange={e => setYear(e.target.value)}>
-            <option value="all">All years</option>
-            {years.map(y => <option key={y} value={y}>{y}</option>)}
-          </select>
-        </label>
-      </div>
-
-      <StageOverview total={total} stages={stages} bind={bind}
-        totalLabel={year === 'all' ? 'submitted in total' : `submitted in ${year}`} />
-
-      <div className="ps-grid">
-        <div className="ps-card">
-          <h3>{oneYear ? `Submissions per Month, ${oneYear}` : 'Submissions per Year'}</h3>
-          <div className="ps-card-sub">{oneYear ? 'By the month each one was submitted' : `The last ${Math.min(YEARS_SHOWN, years.length)} years`}</div>
-          <Columns cols={cols} bind={bind} caption={oneYear ? `Submissions per month in ${oneYear}` : 'Submissions per year'} />
-        </div>
-        <div className="ps-card">
-          <h3>By Type</h3>
-          <div className="ps-card-sub">Research, grants and incentives{externalFrom ? ', and External Research' : ''}{year === 'all' ? '' : `, ${year}`}</div>
-          <HBars rows={byType} total={total + (externalFrom ? extList.length : 0)} bind={bind} />
-        </div>
-      </div>
-
-      {byGroup && (
-        <div className="ps-card ps-solo">
-          <h3>{groupBy === 'college' ? 'By College' : 'By Department'}</h3>
-          <div className="ps-card-sub">{groupBy === 'college' ? 'The top 6 colleges, the rest grouped together' : 'Departments of your college'}</div>
-          <HBars rows={byGroup} total={total} bind={bind} color="#1baf7a" />
-        </div>
-      )}
-
-      {externalFrom && (
-        <div className="ps-card ps-solo ps-ext">
-          <h3>External Research</h3>
-          <div className="ps-card-sub">Externally funded research uploaded to the Research Repository{year === 'all' ? '' : `, ${year}`}</div>
-          <div className="ps-ext-body">
-            <div className="ps-ext-nums">
-              <div><span>Projects</span><b>{extList.length}</b></div>
-              <div><span>Total Funding</span><b>{peso(extFunding)}</b></div>
-            </div>
-            <div className="ps-ext-bars">
-              {extList.length
-                ? (groupBy ? <HBars rows={extGroups} total={extList.length} bind={bind} color={EXT_COLOR} />
-                           : <div className="ps-empty">{plural(extList.length, 'project')} from your college.</div>)
-                : <div className="ps-empty">No External Research {year === 'all' ? 'yet' : `in ${year}`}.</div>}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {tableYears.length > 1 && (
-        <div className="ps-card ps-table-card">
-          <h3>Type by Year</h3>
-          <div className="ps-card-sub">How many of each type were submitted each year. Darker cells mean more.</div>
-          <div className="ps-scroll">
-            <table className="ps-table">
-              <thead>
-                <tr>
-                  <th scope="col">Type</th>
-                  {tableYears.map(y => <th key={y} scope="col">{y}</th>)}
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {typeOrder.map(t => {
-                  const row = tableYears.map(y => cell(t, y));
-                  const sum = all.filter(p => p.proposal_type === t).length;
-                  return (
-                    <tr key={t}>
-                      <th scope="row"><i className="ps-dot" style={{ background: TYPE_COLOR[t] || OLD_TYPE_COLOR }} aria-hidden="true" />{TYPE_LABEL[t]}</th>
-                      {row.map((n, i) => (
-                        <td key={tableYears[i]} style={{ background: shade(n) }}
-                          {...bind(`${TYPE_LABEL[t]}, ${tableYears[i]}`, plural(n))}>
-                          {n || <span className="ps-zero">0</span>}
-                        </td>
-                      ))}
-                      <td className="ps-sum">{sum}</td>
-                    </tr>
-                  );
-                })}
-                {externalFrom && (
-                  <tr>
-                    <th scope="row"><i className="ps-dot" style={{ background: EXT_COLOR }} aria-hidden="true" />{EXT_NAME}</th>
-                    {tableYears.map(y => {
-                      const n = external.filter(x => extYear(x) === y).length;
-                      return <td key={y} style={{ background: shade(n) }} {...bind(`${EXT_NAME}, ${y}`, plural(n, 'project'))}>{n || <span className="ps-zero">0</span>}</td>;
-                    })}
-                    <td className="ps-sum">{external.length}</td>
-                  </tr>
-                )}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row">All Types</th>
-                  {tableYears.map(y => <td key={y}>{all.filter(p => yearOf(p) === y).length + external.filter(x => extYear(x) === y).length}</td>)}
-                  <td className="ps-sum">{all.length + external.length}</td>
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-        </div>
-      )}
-      {tipNode}
-    </section>
-  );
-};
-
-export default ProposalStats;
+export default ProposalFiles;

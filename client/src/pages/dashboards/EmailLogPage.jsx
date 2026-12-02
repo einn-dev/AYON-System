@@ -137,7 +137,7 @@ const EmailLogPage = () => {
                 <th>Type</th>
                 <th>Status</th>
                 <th>Error</th>
-                <th></th>
+                <th><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>

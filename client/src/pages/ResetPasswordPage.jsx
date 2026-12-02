@@ -54,7 +54,7 @@ const ResetPasswordPage = () => {
   };
 
   return (
-    <div className="auth-wrapper as-pw-wrapper">
+    <main className="auth-wrapper as-pw-wrapper">
       {/* the Research Repository shelf, below the card */}
       <AuthBackdrop look="shelf" card=".as-pw-wrapper > .auth-card" />
       <div className="auth-card">
@@ -121,7 +121,7 @@ const ResetPasswordPage = () => {
           </form>
         )}
       </div>
-    </div>
+    </main>
   );
 };
 

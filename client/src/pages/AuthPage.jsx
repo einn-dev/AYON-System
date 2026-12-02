@@ -65,7 +65,7 @@ const AuthPage = ({ mode }) => {
   }, [mode]);
 
   return (
-    <div className="auth-wrapper as-wrapper">
+    <main className="auth-wrapper as-wrapper">
       {/* the animated background behind the card */}
       <AuthBackdrop />
       <Link to="/" className="as-back-home"><FaArrowLeft className="ic" />Back to home</Link>
@@ -121,7 +121,7 @@ const AuthPage = ({ mode }) => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 

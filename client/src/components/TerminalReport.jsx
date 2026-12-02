@@ -601,7 +601,7 @@ export const TerminalReportsPage = () => {
         </div>
         <div className="table-scroll">
           <table className="data-table">
-            <thead><tr><th>Research</th><th>Researcher</th><th>Submitted</th><th>Status</th><th /></tr></thead>
+            <thead><tr><th>Research</th><th>Researcher</th><th>Submitted</th><th>Status</th><th><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {pager.rows.map((r) => (
                 <tr key={r.report_id}>

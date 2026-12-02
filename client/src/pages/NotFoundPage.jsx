@@ -16,7 +16,7 @@ const NotFoundPage = () => {
   useEffect(() => { document.title = 'Page Not Found · AYON'; }, []);
 
   return (
-    <div className="auth-wrapper">
+    <main className="auth-wrapper">
       <div className="auth-card status-card">
         <div className="auth-logo">
           <img src={logo} alt="AYON logo" />
@@ -41,7 +41,7 @@ const NotFoundPage = () => {
             : <Link to="/home"><FaArrowLeft className="ic" />Go to the Home Page</Link>}
         </p>
       </div>
-    </div>
+    </main>
   );
 };
 

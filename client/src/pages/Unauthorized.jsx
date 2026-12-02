@@ -14,7 +14,7 @@ const Unauthorized = () => {
   const home = user ? `${ROLE_REDIRECTS[user.role] || ''}/dashboard` : '/login';
 
   return (
-    <div className="auth-wrapper">
+    <main className="auth-wrapper">
       <div className="auth-card status-card">
         <div className="auth-logo">
           <img src={logo} alt="AYON logo" />
@@ -33,7 +33,7 @@ const Unauthorized = () => {
           <button type="button" className="status-back" onClick={() => navigate(-1)}><FaArrowLeft className="ic" />Go Back</button>
         </p>
       </div>
-    </div>
+    </main>
   );
 };
 

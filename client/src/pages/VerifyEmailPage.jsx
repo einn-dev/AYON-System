@@ -36,7 +36,7 @@ const VerifyEmailPage = () => {
   }, [token]);
 
   return (
-    <div className="auth-wrapper">
+    <main className="auth-wrapper">
       <div className="auth-card" style={{ textAlign: 'center' }}>
         <div className="auth-logo">
           <img src={logo} alt="AYON logo" />
@@ -73,7 +73,7 @@ const VerifyEmailPage = () => {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 };
 

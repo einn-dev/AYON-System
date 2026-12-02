@@ -52,7 +52,7 @@ const ChangePasswordPage = () => {
   const signOut = () => { logout(); navigate('/login', { replace: true }); };
 
   return (
-    <div className="auth-wrapper">
+    <main className="auth-wrapper">
       <div className="auth-card">
         <div className="auth-logo">
           <img src={logo} alt="AYON logo" />
@@ -106,7 +106,7 @@ const ChangePasswordPage = () => {
           </p>
         </form>
       </div>
-    </div>
+    </main>
   );
 };
 
