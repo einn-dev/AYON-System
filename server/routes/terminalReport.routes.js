@@ -1,4 +1,5 @@
 const express  = require('express');
+const { researcherPlaceMissing, PLACE_MISSING } = require('../utils/colleges');
 const router   = express.Router();
 const multer   = require('multer');
 const supabase = require('../config/supabase');
@@ -222,6 +223,7 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     if (!sig.ok) return res.status(sig.status).json(sig.body);
 
     const me  = await userOf(req.user.user_id);
+    if (researcherPlaceMissing(me)) return res.status(400).json(PLACE_MISSING);
     const now = new Date().toISOString();
     /* a college with no active College Dean: the Dean step is skipped and the report
        goes straight to the MSIRC Special Assistant, like a submission skips a missing role */

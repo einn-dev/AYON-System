@@ -7,6 +7,9 @@
    college or department is typed or chosen (for example the Admin
    "Add User" form), because AYON matches these names exactly to
    decide which college's proposals an endorser can see.
+
+   The server keeps its own copy in server/utils/colleges.js and only
+   accepts names from it: change both lists together.
    ───────────────────────────────────────────────────────────── */
 export const COLLEGE_DEPARTMENTS = {
   'College of Agriculture': [

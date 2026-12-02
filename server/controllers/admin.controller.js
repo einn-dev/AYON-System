@@ -1,4 +1,5 @@
 const bcrypt   = require('bcryptjs');
+const { placeProblem } = require('../utils/colleges');
 const { passwordProblem } = require('../utils/passwordRule');
 const crypto   = require('crypto');
 const { attachSpotlight } = require('../utils/spotlight');
@@ -169,6 +170,10 @@ const createUser = async (req, res) => {
   }
   if (ROLES_NEED_DEPARTMENT.includes(role) && !deptIn) {
     return res.status(400).json({ message: 'Please choose a department for this role.' });
+  }
+  if (ROLES_NEED_COLLEGE.includes(role)) {
+    const placeBad = placeProblem(collegeIn, deptIn, { needDepartment: ROLES_NEED_DEPARTMENT.includes(role) });
+    if (placeBad) return res.status(400).json({ message: placeBad });
   }
   const pwProblem = passwordProblem(String(password));
   if (pwProblem) return res.status(400).json({ message: pwProblem });
@@ -379,6 +384,12 @@ const applyUserChanges = async (req, id, input) => {
   }
   if (ROLES_NEED_DEPARTMENT.includes(effectiveRole) && clearing(department, target.department)) {
     return { code: 400, body: { message: 'Please choose a department for this role.' } };
+  }
+  /* a college or department being set or changed has to be from the list */
+  const placeChanging = college !== (target.college || null) || department !== (target.department || null);
+  if (placeChanging && ROLES_NEED_COLLEGE.includes(effectiveRole)) {
+    const placeBad = placeProblem(college, department, { needDepartment: ROLES_NEED_DEPARTMENT.includes(effectiveRole) });
+    if (placeBad) return { code: 400, body: { message: placeBad } };
   }
   if (college !== (target.college || null)) {
     userUpdates.college = college;

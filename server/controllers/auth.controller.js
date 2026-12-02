@@ -1,4 +1,5 @@
 const bcrypt   = require('bcryptjs');
+const { placeProblem } = require('../utils/colleges');
 const jwt      = require('jsonwebtoken');
 const supabase = require('../config/supabase');
 const { logAudit, fullName } = require('../utils/audit');
@@ -48,6 +49,10 @@ const register = async (req, res) => {
   if (!middle) {
     return res.status(400).json({ message: 'Please enter your middle name.' });
   }
+  /* a new account is a researcher: their college and department decide who endorses
+     their submissions, so they must be from the list (not just filled in on the page) */
+  const placeBad = placeProblem(college, department, { needDepartment: true });
+  if (placeBad) return res.status(400).json({ message: placeBad });
   if (middle.length > 50 || String(first_name).trim().length > 50 || String(last_name).trim().length > 50) {
     return res.status(400).json({ message: 'Names can be up to 50 characters.' });
   }
@@ -95,8 +100,8 @@ const register = async (req, res) => {
       middle_name:    middle,
       last_name,
       employee_id:    employee_id    || null,
-      department:     department     || null,
-      college:        college        || null,
+      department:     String(department).trim(),
+      college:        String(college).trim(),
       contact_number: contact_number || null,
       email_verified:          false,
       verification_token_hash: hashToken(token),
@@ -452,9 +457,12 @@ const updateProfile = async (req, res) => {
       if (m.length > 50) return res.status(400).json({ message: 'Names can be up to 50 characters.' });
       updates.middle_name = m || null;
     }
-    if (placeOpen) {
-      if (department)   updates.department     = department;
-      if (college)      updates.college        = college;
+    if (placeOpen && (college || department)) {
+      /* filled in once, so it has to be a real college and one of its departments */
+      const placeBad = placeProblem(college, department, { needDepartment: true });
+      if (placeBad) return res.status(400).json({ message: placeBad });
+      updates.college    = String(college).trim();
+      updates.department = String(department).trim();
     }
     // sent as empty / null = the person cleared the field, so the saved number is removed
     if (contact_number !== undefined) updates.contact_number = String(contact_number || '').trim() || null;

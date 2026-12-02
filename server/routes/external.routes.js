@@ -1,4 +1,5 @@
 const express  = require('express');
+const { researcherPlaceMissing, PLACE_MISSING } = require('../utils/colleges');
 const router   = express.Router();
 const multer   = require('multer');
 const supabase = require('../config/supabase');
@@ -120,6 +121,11 @@ router.post('/', verifyToken, authorizeRoles('researcher'), uploadFiles, async (
   if (problem) return res.status(400).json({ message: problem });
 
   try {
+    /* stored under the researcher's college, which decides which college offices see it */
+    const { data: meX, error: meErr } = await supabase.from('users').select('college, department').eq('user_id', req.user.user_id).maybeSingle();
+    if (meErr) throw meErr;
+    if (researcherPlaceMissing(meX)) return res.status(400).json(PLACE_MISSING);
+
     /* all files go to storage first, so nothing is saved half-way if one fails */
     const file_path = await store(main);
     const extra = [];

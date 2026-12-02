@@ -1,4 +1,5 @@
 const supabase = require('../config/supabase');
+const { researcherPlaceMissing, PLACE_MISSING } = require('../utils/colleges');
 const { logAudit } = require('../utils/audit');
 const { withOptionalColumns } = require('../utils/optionalColumns');
 const { notifyRole, fullName, notifyStaff, nameAndCollege } = require('../utils/roleNotify');
@@ -87,6 +88,8 @@ const submitProposal = async (req, res) => {
   let spotlightId = null;
   let signed = null;
   try {
+    /* the researcher's college and department decide which college offices endorse it */
+    if (!asDraft && researcherPlaceMissing(await ownerOf(req.user.user_id))) return res.status(400).json(PLACE_MISSING);
     if (!asDraft) {
       signed = await researcherSignature(req, fm.form);
       if (!signed.ok) return res.status(signed.status).json(signed.body);
@@ -289,6 +292,7 @@ const updateDraft = async (req, res) => {
     const found = await ownDraft(req);
     if (found.fail) return res.status(found.fail[0]).json(found.fail[1]);
     const draft = found.proposal;
+    if (submit && researcherPlaceMissing(await ownerOf(req.user.user_id))) return res.status(400).json(PLACE_MISSING);
 
     const type  = body.proposal_type !== undefined ? String(body.proposal_type).trim() : draft.proposal_type;
     const title = body.title !== undefined ? String(body.title).trim() : String(draft.title || '').trim();
@@ -892,6 +896,7 @@ const resubmitProposal = async (req, res) => {
         code: 'NOT_RETURNED',
       });
     }
+    if (researcherPlaceMissing(await ownerOf(req.user.user_id))) return res.status(400).json(PLACE_MISSING);
 
     /* an application on an MSIRC form: its fields can be corrected too */
     const form = formOf(proposal);
