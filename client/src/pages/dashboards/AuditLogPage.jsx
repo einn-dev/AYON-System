@@ -120,7 +120,7 @@ const detailsText = (log) => {
     case 'terminal_report_returned':
       return d.remarks ? `Remarks: ${d.remarks}` : '';
     case 'proposal_signed':
-      return `Signed as ${d.signed_as || ROLE_LABEL[d.role] || d.role || '—'}${d.step ? ` · ${d.step}` : ''}${Number(d.round) > 1 ? ` · round ${d.round}` : ''}`;
+      return `Signed as ${ROLE_LABEL[d.role] || d.signed_as || d.role || '—'}${d.step ? ` · ${d.step}` : ''}${Number(d.round) > 1 ? ` · round ${d.round}` : ''}`;
     case 'signature_saved':
     case 'signature_replaced':
       return 'Saved a signature in My Signature';

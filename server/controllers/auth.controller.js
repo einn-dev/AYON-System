@@ -1,5 +1,9 @@
 const bcrypt   = require('bcryptjs');
 const { placeProblem } = require('../utils/colleges');
+
+/* contact number: as on the pages, 11 digits starting with 09 (e.g. 09123456789) */
+const PHONE_RE  = /^09\d{9}$/;
+const PHONE_MSG = 'Contact number must be exactly 11 digits, numbers only, starting with 09 (e.g. 09123456789).';
 const jwt      = require('jsonwebtoken');
 const supabase = require('../config/supabase');
 const { logAudit, fullName } = require('../utils/audit');
@@ -48,6 +52,9 @@ const register = async (req, res) => {
   const middle = String(middle_name || '').replace(/\s+/g, ' ').trim();
   if (!middle) {
     return res.status(400).json({ message: 'Please enter your middle name.' });
+  }
+  if (contact_number && !PHONE_RE.test(String(contact_number).trim())) {
+    return res.status(400).json({ message: PHONE_MSG });
   }
   /* a new account is a researcher: their college and department decide who endorses
      their submissions, so they must be from the list (not just filled in on the page) */
@@ -449,8 +456,13 @@ const updateProfile = async (req, res) => {
     }
 
     const updates = {};
-    if (first_name)     updates.first_name     = first_name;
-    if (last_name)      updates.last_name      = last_name;
+    for (const [k, v] of [['first_name', first_name], ['last_name', last_name]]) {
+      if (v === undefined || v === null) continue;
+      const n = String(v).replace(/\s+/g, ' ').trim();
+      if (!n) return res.status(400).json({ message: 'First and last name cannot be empty.' });
+      if (n.length > 50) return res.status(400).json({ message: 'Names can be up to 50 characters.' });
+      updates[k] = n;
+    }
     // sent as empty = cleared (an older account may have no middle name)
     if (middle_name !== undefined) {
       const m = String(middle_name || '').replace(/\s+/g, ' ').trim();
@@ -465,7 +477,11 @@ const updateProfile = async (req, res) => {
       updates.department = String(department).trim();
     }
     // sent as empty / null = the person cleared the field, so the saved number is removed
-    if (contact_number !== undefined) updates.contact_number = String(contact_number || '').trim() || null;
+    if (contact_number !== undefined) {
+      const phone = String(contact_number || '').trim();
+      if (phone && !PHONE_RE.test(phone)) return res.status(400).json({ message: PHONE_MSG });
+      updates.contact_number = phone || null;
+    }
 
     const { error } = await supabase
       .from('users')

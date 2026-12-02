@@ -9,7 +9,7 @@ const { logAudit, fullName } = require('../utils/audit');
 const { withOptionalColumns } = require('../utils/optionalColumns');
 const { notifyRole } = require('../utils/roleNotify');
 const { endorsersFor, ownerOf } = require('../utils/endorsementChain');
-const { STATUS_LABEL, roleLabel } = require('../utils/terms');
+const { STATUS_LABEL, ROLE_LABEL, roleLabel } = require('../utils/terms');
 const { attachFiles } = require('../utils/proposalFiles');
 const { sendEmail } = require('../utils/mailer');
 const { forgetUser } = require('../middleware/authMiddleware');
@@ -161,6 +161,12 @@ const createUser = async (req, res) => {
   if (!EMAIL_RE.test(emailLc)) {
     return res.status(400).json({ message: 'Please enter a valid email address.' });
   }
+  if ([first_name, middle_name, last_name].some((n) => String(n || '').trim().length > 50)) {
+    return res.status(400).json({ message: 'Names can be up to 50 characters.' });
+  }
+  if (contact_number && !/^09\d{9}$/.test(String(contact_number).trim())) {
+    return res.status(400).json({ message: 'Contact number must be exactly 11 digits, numbers only, starting with 09 (e.g. 09123456789).' });
+  }
   /* a researcher or college endorser belongs to a college (and a researcher or Chairperson to a department):
      it decides who endorses their work, or whose work they endorse */
   const collegeIn = String(college || '').trim();
@@ -202,7 +208,7 @@ const createUser = async (req, res) => {
         employee_id:    employee_id    || null,
         department:     ROLES_NEED_DEPARTMENT.includes(role) ? deptIn : null,
         college:        ROLES_NEED_COLLEGE.includes(role)    ? collegeIn : null,
-        contact_number: contact_number || null,
+        contact_number: String(contact_number || '').trim() || null,
       })
       .select('user_id')
       .single();
@@ -1082,14 +1088,8 @@ const HOLDER_ROLE = {
   under_review: 'msric_director',
   endorsed:     'ovcred',
 };
-const HOLDER_LABEL = {
-  research_coordinator: 'Research Coordinator',
-  chairperson:       'Chairperson',
-  college_dean:      'College Dean',
-  special_assistant: 'Special Assistant',
-  msric_director:    'MSIRC Director',
-  ovcred:            'OVCRED',
-};
+/* the names of the endorsing roles, as everywhere else in AYON */
+const HOLDER_LABEL = ROLE_LABEL;
 
 const MOVE_TARGETS   = ['returned', 'submitted', 'under_review'];
 const REASON_MIN     = 10;

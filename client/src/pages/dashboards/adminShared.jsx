@@ -1,4 +1,5 @@
 import React from 'react';
+import { ROLE_LABEL } from '../../utils/terms';
 
 /* ─────────────────────────────────────────────────────────────
    Small things shared by the Admin pages (users, audit log,
@@ -11,17 +12,8 @@ export const ROLES = [
   'msric_director', 'ovcred', 'admin',
 ];
 
-export const ROLE_LABELS = {
-  researcher:           'Researcher',
-  msric_staff:          'MSRIC Staff',
-  research_coordinator: 'Research Coordinator',
-  chairperson:          'Chairperson',
-  college_dean:         'College Dean',
-  special_assistant:    'Special Assistant',
-  msric_director:       'MSRIC Director',
-  ovcred:               'OVCRED',
-  admin:                'Admin',
-};
+/* the role names used everywhere in AYON (utils/terms.js) */
+export const ROLE_LABELS = ROLE_LABEL;
 
 /* Which roles must have a college / department.
    Coordinators and Deans are scoped by college, Chairpersons by department,

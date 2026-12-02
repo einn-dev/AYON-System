@@ -59,6 +59,10 @@ const NOT_READY = {
   code: 'TERMINAL_REPORTS_NOT_READY',
 };
 const fail = (res, err, where) => {
+  /* the same report sent twice at once (a double click): only one is kept */
+  if (err && err.code === '23505') {
+    return res.status(409).json({ message: 'This terminal report was already submitted.', code: 'ALREADY_SUBMITTED' });
+  }
   console.error(`Terminal report (${where}):`, err.message || err);
   if (notReady(err)) return res.status(503).json(NOT_READY);
   return res.status(500).json({ message: 'Server error.' });

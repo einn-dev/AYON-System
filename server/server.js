@@ -86,4 +86,18 @@ app.use('/api/files',         filesRoutes);     // short-lived links to private 
 
 app.get('/', (req, res) => res.send('AYON API is running.'));
 
+/* a request the server could not read (too large, or not valid JSON): a short message
+   the pages can show, instead of the default error web page */
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ message: 'That is too large to send. Please use a smaller file or image.', code: 'TOO_LARGE' });
+  }
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'The request could not be read. Please try again.', code: 'BAD_REQUEST' });
+  }
+  console.error('Unhandled error:', err && (err.message || err));
+  return res.status(500).json({ message: 'Server error.' });
+});
+
 app.listen(PORT, () => console.log('Server started on port ' + PORT));
