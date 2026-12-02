@@ -38,7 +38,7 @@ body {
   color: #8d1b2d;
   letter-spacing: 2px;
 }
-.auth-logo p { font-size: 0.8rem; color: #a08a8e; margin-top: 2px; }
+.auth-logo p { font-size: 0.8rem; color: #7c6a6d; margin-top: 2px; }
 
 .auth-card h2 {
   font-size: 1.1rem; font-weight: 600;
@@ -98,7 +98,7 @@ body {
 .auth-footer {
   text-align: center;
   font-size: 0.85rem;
-  color: #8a7a7d;
+  color: #796b6d;
   margin-top: 20px;
 }
 .auth-footer a { color: #8d1b2d; font-weight: 600; text-decoration: none; }

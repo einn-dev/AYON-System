@@ -38,7 +38,7 @@
 .rs-modal { max-width: 620px; }
 .rs-head  { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
 .rs-head h3 { margin: 0 0 3px; }
-.rs-head p  { margin: 0; color: #8a7a7d; font-size: 0.84rem; }
+.rs-head p  { margin: 0; color: #796b6d; font-size: 0.84rem; }
 .rs-x {
   border: 0; background: #f6eff0; color: #8d1b2d;
   width: 32px; height: 32px; border-radius: 50%;
@@ -63,7 +63,7 @@
 .rs-field input[type="text"]:focus,
 .rs-field textarea:focus { border-color: #8d1b2d; background: #fff; }
 .rs-field textarea { min-height: 120px; resize: vertical; }
-.rs-hint { font-size: 0.78rem; color: #8a7a7d; margin-top: 5px; }
+.rs-hint { font-size: 0.78rem; color: #796b6d; margin-top: 5px; }
 .rs-hint.err { color: #b3261e; }
 .rs-count { float: right; }
 
@@ -74,7 +74,7 @@
 }
 .rs-file-main { flex: 1; min-width: 0; }
 .rs-file-main b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.88rem; }
-.rs-file-main small { color: #8a7a7d; font-size: 0.78rem; }
+.rs-file-main small { color: #796b6d; font-size: 0.78rem; }
 .rs-file-main a { color: #8d1b2d; font-weight: 600; }
 
 .rs-changes {
@@ -84,7 +84,7 @@
 .rs-changes ul { margin: 4px 0 0; padding-left: 18px; }
 
 .rs-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-bottom: 16px; }
-.rs-meta small { display: block; font-size: 0.7rem; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.rs-meta small { display: block; font-size: 0.7rem; color: #616e80; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
 .rs-meta b { font-size: 0.9rem; color: #5e1420; }
 
 @media (max-width: 560px) {

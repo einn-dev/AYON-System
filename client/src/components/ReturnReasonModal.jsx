@@ -47,7 +47,7 @@ const ReturnReasonModal = ({ title, researcher, onConfirm, onClose }) => {
       onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
       <div className="modal" style={{ maxWidth: 520 }} role="dialog" aria-modal="true" aria-labelledby="rr-title">
         <h3 id="rr-title" style={{ marginBottom: 6 }}>Return to Researcher</h3>
-        <p style={{ margin: '0 0 16px', color: '#8a7a7d', fontSize: '0.86rem' }}>
+        <p style={{ margin: '0 0 16px', color: '#796b6d', fontSize: '0.86rem' }}>
           "{title}"{researcher ? <> by <b>{researcher}</b></> : null}
         </p>
 

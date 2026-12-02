@@ -39,7 +39,7 @@ const Overview = ({ proposals }) => (
             <tr key={p.proposal_id}>
               <td><strong>{personName(p)}</strong></td>
               <td>{p.title}</td>
-              <td style={{ fontSize: '0.82rem', color: '#718096' }}>{PROPOSAL_TYPES[p.proposal_type]}</td>
+              <td style={{ fontSize: '0.82rem', color: '#616e80' }}>{PROPOSAL_TYPES[p.proposal_type]}</td>
               <td><span className={`badge ${statusBadge(p.status)}`}>{statusLabel(p.status)}</span></td>
             </tr>
           ))}

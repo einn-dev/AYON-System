@@ -53,7 +53,7 @@
 .nb-dot { width: 9px; height: 9px; border-radius: 50%; background: #c53030; flex-shrink: 0; margin-top: 6px; }
 
 .nb-empty {
-  padding: 30px 16px; text-align: center; color: #8a7a7d; font-size: 0.85rem;
+  padding: 30px 16px; text-align: center; color: #796b6d; font-size: 0.85rem;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
 .nb-empty-ic { font-size: 1.5rem; color: #d8c9cc; }

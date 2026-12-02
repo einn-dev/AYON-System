@@ -94,7 +94,7 @@ const ItemModal = ({ item, onSaved, onClose }) => {
                 <option value="private">Private</option>
               </select>
               {item.source_type === 'external' && (
-                <small style={{ color: '#718096' }}>Externally funded research always stays private: only the researcher, their college and the MSIRC offices can see it.</small>
+                <small style={{ color: '#616e80' }}>Externally funded research always stays private: only the researcher, their college and the MSIRC offices can see it.</small>
               )}
             </div>
           </div>

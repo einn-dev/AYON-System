@@ -344,7 +344,7 @@ const ProfilePage = ({ roleLabel }) => {
                 </div>
                 <div className="form-group">
                   <label htmlFor="pp-email">Email</label>
-                  <input id="pp-email" value={form.email || ''} disabled style={{ background: '#f0f4f8', color: '#a0aec0' }} />
+                  <input id="pp-email" value={form.email || ''} disabled style={{ background: '#f0f4f8', color: '#646d78' }} />
                 </div>
                 {showCollege && placeLocked && (
                   <>
@@ -352,13 +352,13 @@ const ProfilePage = ({ roleLabel }) => {
                       <div className="form-group">
                         <label htmlFor="pp-college">College</label>
                         <input id="pp-college" value={saved.college || ''} title={saved.college || ''} disabled
-                          style={{ background: '#f0f4f8', color: '#718096' }} />
+                          style={{ background: '#f0f4f8', color: '#616e80' }} />
                       </div>
                       {showDept && (
                         <div className="form-group">
                           <label htmlFor="pp-dept">Department</label>
                           <input id="pp-dept" value={saved.department || ''} title={saved.department || ''} disabled
-                            style={{ background: '#f0f4f8', color: '#718096' }} />
+                            style={{ background: '#f0f4f8', color: '#616e80' }} />
                         </div>
                       )}
                     </div>

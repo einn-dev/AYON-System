@@ -5,14 +5,14 @@
 .sig-section .ic, .sig-confirm .ic, .sig-link .ic { margin-right: 6px; }
 
 .sig-label { display: block; font-size: 0.74rem; font-weight: 600; color: #6b5e61; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
-.sig-hint { font-size: 0.76rem; color: #8a7a7d; margin: 4px 0 0; line-height: 1.5; }
-.sig-pend { font-size: 0.8rem; color: #b3a5a8; font-style: italic; }
+.sig-hint { font-size: 0.76rem; color: #796b6d; margin: 4px 0 0; line-height: 1.5; }
+.sig-pend { font-size: 0.8rem; color: #7b7173; font-style: italic; }
 
 .sig-current { margin: 10px 0 12px; }
 .sig-box { border: 1px solid #efe5e6; border-radius: 10px; background: #faf7f7; padding: 12px; text-align: center; }
 .sig-box img { max-height: 70px; max-width: 100%; display: inline-block; }
 .sig-name { display: inline-block; min-width: 160px; border-top: 1px solid #3d3235; padding-top: 2px; margin-top: 2px; font-size: 0.8rem; font-weight: 600; color: #3d3235; overflow-wrap: anywhere; }
-.sig-role { font-size: 0.72rem; color: #8a7a7d; }
+.sig-role { font-size: 0.72rem; color: #796b6d; }
 
 .sig-editor { margin-top: 8px; }
 .sig-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
@@ -45,8 +45,8 @@
 .sig-line .sig-name { min-width: 0; width: 100%; }
 .sig-st { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; font-weight: 700; }
 .sig-st.ok { color: #276749; }
-.sig-st.wait { color: #8a7413; }
-.sig-st.todo, .sig-st.skip, .sig-st.none { color: #b3a5a8; }
+.sig-st.wait { color: #7e6a11; }
+.sig-st.todo, .sig-st.skip, .sig-st.none { color: #7b7173; }
 .sig-older { margin: 6px 0 0; padding-left: 18px; font-size: 0.78rem; color: #5e5155; line-height: 1.6; }
 
 /* "I confirm this is my own handwritten signature" (needed before saving) */

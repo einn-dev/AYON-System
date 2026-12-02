@@ -8,5 +8,5 @@
   position: sticky; left: 0;                 /* stays in view when the table scrolls sideways */
 }
 .pg-btns { display: flex; align-items: center; gap: 10px; }
-.pg-page { color: #8a7a7d; }
+.pg-page { color: #796b6d; }
 @media (max-width: 560px) { .pg-bar { justify-content: center; text-align: center; } }

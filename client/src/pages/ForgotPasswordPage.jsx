@@ -62,7 +62,7 @@ const ForgotPasswordPage = () => {
         {!sentTo ? (
           <form className="auth-form" onSubmit={send} noValidate>
             <h2 style={{ marginBottom: 0 }}>Forgot Your Password?</h2>
-            <p style={{ textAlign: 'center', color: '#8a7a7d', fontSize: '0.88rem', lineHeight: 1.55 }}>
+            <p style={{ textAlign: 'center', color: '#796b6d', fontSize: '0.88rem', lineHeight: 1.55 }}>
               Enter the email you registered with. We will send you a link to
               choose a new password.
             </p>

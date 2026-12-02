@@ -13,8 +13,8 @@
 }
 
 .po-title { font-weight: 600; max-width: 260px; }
-.po-sub   { display: block; font-size: 0.76rem; color: #8a7a7d; font-weight: 400; }
-.po-wait       { font-weight: 700; color: #8a7a7d; }
+.po-sub   { display: block; font-size: 0.76rem; color: #796b6d; font-weight: 400; }
+.po-wait       { font-weight: 700; color: #796b6d; }
 .po-wait.warm  { color: #8a6410; }
 .po-wait.hot   { color: #b3261e; }
 .po-wait.none  { font-weight: 400; }
@@ -43,7 +43,7 @@
 .po-body { padding: 18px 22px 22px; }
 
 .po-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin-bottom: 14px; }
-.po-grid small { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: #8a7a7d; }
+.po-grid small { display: block; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: #796b6d; }
 .po-grid b { font-size: 0.88rem; word-break: break-word; }
 
 .po-desc {
@@ -70,12 +70,12 @@
   border-radius: 50%; background: #cfb8bc; border: 2px solid #fff;
 }
 .po-tl li.admin::before { background: #8d1b2d; }
-.po-tl small { display: block; color: #8a7a7d; font-size: 0.76rem; }
+.po-tl small { display: block; color: #796b6d; font-size: 0.76rem; }
 .po-why {
   display: block; margin-top: 3px; background: #faf7f7; border-left: 3px solid #8d1b2d;
   padding: 5px 9px; border-radius: 0 6px 6px 0; color: #3d3235; font-size: 0.84rem;
 }
-.po-muted { color: #8a7a7d; font-size: 0.85rem; }
+.po-muted { color: #796b6d; font-size: 0.85rem; }
 
 /* admin actions */
 .po-act { border: 1px solid #eadfe0; border-radius: 12px; padding: 16px; background: #fffdfd; }
@@ -102,7 +102,7 @@
 }
 .po-field select:focus, .po-field textarea:focus { border-color: #8d1b2d; background: #fff; }
 .po-field textarea { min-height: 78px; resize: vertical; }
-.po-hint { font-size: 0.78rem; color: #8a7a7d; margin-top: 5px; display: flex; justify-content: space-between; gap: 10px; }
+.po-hint { font-size: 0.78rem; color: #796b6d; margin-top: 5px; display: flex; justify-content: space-between; gap: 10px; }
 .po-hint.err { color: #b3261e; }
 .po-btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .po-modal .alert { margin-bottom: 12px; }

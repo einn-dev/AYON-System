@@ -6,11 +6,11 @@
 
 .ext-sdg-box { border: 0; padding: 0; margin: 4px 0 16px; min-width: 0; }
 .ext-sdg-box legend { font-size: 0.82rem; font-weight: 600; color: #6b5e61; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 8px; padding: 0; }
-.ext-hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: #8a7a7d; }
+.ext-hint { text-transform: none; letter-spacing: 0; font-weight: 400; color: #796b6d; }
 /* the SDGs field: chosen goals as tags, then a search box with a drop-down list */
 .ext-pick { position: relative; }
 .ext-pick-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; min-height: 28px; align-items: center; }
-.ext-pick-none { font-size: 0.8rem; color: #a0898d; font-style: italic; }
+.ext-pick-none { font-size: 0.8rem; color: #7c6a6d; font-style: italic; }
 .ext-pick-tag {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 3px 3px 10px; border-radius: 6px;
   background: #fbf1f2; border: 1px solid #e8cfd3; font-size: 0.8rem; color: #5e1420;
@@ -23,27 +23,27 @@
 .ext-pick-tag button:hover, .ext-pick-tag button:focus-visible { background: #f1dde0; outline: none; }
 .ext-pick-box { position: relative; }
 .ext-pick-box input { width: 100%; padding-left: 34px !important; }
-.ext-pick-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #a0898d; font-size: 0.85rem; pointer-events: none; }
+.ext-pick-ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #7c6a6d; font-size: 0.85rem; pointer-events: none; }
 .ext-pick-list {
   position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 20; max-height: 280px; overflow: auto;
   background: #fff; border: 1px solid #e8dcde; border-radius: 10px; box-shadow: 0 8px 24px rgba(60, 20, 30, 0.12); padding: 4px 0;
 }
 .ext-pick-opt { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 0.84rem; cursor: pointer; color: #3d3235; }
-.ext-pick-opt b { color: #8a7a7d; font-size: 0.74rem; min-width: 48px; }
+.ext-pick-opt b { color: #796b6d; font-size: 0.74rem; min-width: 48px; }
 .ext-pick-opt.active { background: #fbf6f7; }
 .ext-pick-opt.on { color: #5e1420; }
 .ext-pick-opt.on b { color: #8d1b2d; }
-.ext-pick-empty { padding: 10px 12px; font-size: 0.82rem; color: #8a7a7d; }
+.ext-pick-empty { padding: 10px 12px; font-size: 0.82rem; color: #796b6d; }
 .ext-sdg-tick {
   flex-shrink: 0; width: 17px; height: 17px; border: 1.5px solid #b9a7aa; border-radius: 4px;
   display: grid; place-items: center; background: #fff; color: #fff; font-size: 0.62rem;
 }
 .ext-pick-opt.on .ext-sdg-tick { background: #8d1b2d; border-color: #8d1b2d; }
-.ext-count { display: block; margin-top: 6px; font-size: 0.76rem; color: #a0898d; }
+.ext-count { display: block; margin-top: 6px; font-size: 0.76rem; color: #7c6a6d; }
 .ext-count.on { color: #276749; font-weight: 600; }
 
 .ext-private { padding: 10px; background: #f0f6ff; border-radius: 8px; border: 1px solid #bee3f8; font-size: 0.78rem; color: #2c5282; margin-bottom: 14px; }
-.ext-still { font-size: 0.8rem; color: #718096; margin: 0 0 8px; }
+.ext-still { font-size: 0.8rem; color: #616e80; margin: 0 0 8px; }
 
 /* chips in lists and details */
 .ext-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -56,11 +56,11 @@
 .ext-chip b { font-weight: 700; color: #7a1626; font-size: 0.72rem; }
 .ext-chips.sm .ext-chip { padding: 1px 6px; border-radius: 5px; }
 .ext-chips.sm .ext-chip b { font-size: 0.68rem; }
-.ext-cap { font-size: 0.72rem; color: #718096; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px; }
+.ext-cap { font-size: 0.72rem; color: #616e80; text-transform: uppercase; letter-spacing: 0.5px; margin: 0 0 6px; }
 .ext-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .ext-files li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #efe5e6; border-radius: 8px; flex-wrap: wrap; }
 .ext-files li span { display: flex; flex-direction: column; }
-.ext-files small { color: #8a7a7d; font-size: 0.75rem; }
+.ext-files small { color: #796b6d; font-size: 0.75rem; }
 
 /* the documents in the narrower upload panel: label on its own line, then the file and buttons */
 .ext-grid .pf-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; }

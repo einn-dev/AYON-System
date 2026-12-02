@@ -32,8 +32,8 @@
 .btn:disabled,
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
 
-.am-muted { color: #8a7a7d; font-size: 0.8rem; }
-.am-sub   { display: block; color: #8a7a7d; font-size: 0.76rem; margin-top: 2px; }
+.am-muted { color: #796b6d; font-size: 0.8rem; }
+.am-sub   { display: block; color: #796b6d; font-size: 0.76rem; margin-top: 2px; }
 
 .am-legend {
   padding: 10px 20px;
@@ -59,7 +59,7 @@
   color: #6e5c0e;
 }
 .modal.am-wide { max-width: 580px; }
-.am-modal-sub  { margin: -12px 0 16px; font-size: 0.8rem; color: #8a7a7d; }
+.am-modal-sub  { margin: -12px 0 16px; font-size: 0.8rem; color: #796b6d; }
 
 .am-tools {
   border-top: 1px solid #efe5e6;
@@ -71,7 +71,7 @@
   font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.7px;
-  color: #8a7a7d;
+  color: #796b6d;
 }
 
 .am-confirm {
@@ -123,7 +123,7 @@
   color: #6b5e61;
 }
 .am-pager-btns { display: flex; align-items: center; gap: 10px; }
-.am-pager-page { color: #8a7a7d; }
+.am-pager-page { color: #796b6d; }
 
 .am-err { color: #c53030; font-size: 0.78rem; }
 

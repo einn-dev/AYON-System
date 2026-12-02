@@ -68,7 +68,7 @@ const RecordDetails = ({ proposalId, onClose }) => {
                 { label: 'Date Submitted', value: p.submitted_at ? dateText(p.submitted_at) : '—' },
               ].map((r) => (
                 <div key={r.label}>
-                  <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 2px' }}>{r.label}</p>
+                  <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 2px' }}>{r.label}</p>
                   <p style={{ fontWeight: 600, color: '#1a3a5c', margin: 0, overflowWrap: 'anywhere' }}>{r.value}</p>
                 </div>
               ))}

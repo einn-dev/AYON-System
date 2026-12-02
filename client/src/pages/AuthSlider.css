@@ -159,7 +159,7 @@
 .as-done h2   { margin-bottom: 10px; }
 .as-done-text { color: #6b5e61; font-size: 0.92rem; line-height: 1.7; }
 .as-done-text strong { color: #5e1420; }
-.as-done-hint { color: #a08a8e; font-size: 0.8rem; margin-top: 12px; }
+.as-done-hint { color: #7c6a6d; font-size: 0.8rem; margin-top: 12px; }
 .as-link-btn {
   margin-top: 16px;
   background: none;
@@ -213,7 +213,7 @@
 
 /* small Terms · Privacy line under the Sign in form */
 .as-legal { margin-top: 10px; }
-.as-legal a { color: #a08a8e; text-decoration: none; }
+.as-legal a { color: #7c6a6d; text-decoration: none; }
 .as-legal a:hover { color: #8d1b2d; text-decoration: underline; }
 
 @media (max-width: 900px) {

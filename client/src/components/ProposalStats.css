@@ -12,7 +12,7 @@
   gap: 16px; flex-wrap: wrap; margin-bottom: 14px;
 }
 .ps-head h2 { font-size: 1.15rem; color: #5e1420; margin: 0 0 2px; }
-.ps-head p  { font-size: 0.8rem; color: #8a7a7d; margin: 0; }
+.ps-head p  { font-size: 0.8rem; color: #796b6d; margin: 0; }
 .ps-field { font-size: 0.82rem; color: #6b5e61; display: flex; align-items: center; gap: 8px; }
 .ps-field select {
   padding: 8px 12px; border: 1px solid #e0d3d5; border-radius: 8px;
@@ -22,8 +22,8 @@
 .ps-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .ps-card { background: #fff; border: 1px solid #efe5e6; border-radius: 14px; padding: 18px 20px; min-width: 0; }
 .ps-card h3 { font-size: 1rem; color: #3d2a2e; margin: 0 0 2px; font-weight: 700; }
-.ps-card-sub { font-size: 0.76rem; color: #8a7a7d; margin-bottom: 14px; }
-.ps-empty { color: #8a7a7d; font-size: 0.85rem; padding: 14px 0; }
+.ps-card-sub { font-size: 0.76rem; color: #796b6d; margin-bottom: 14px; }
+.ps-empty { color: #796b6d; font-size: 0.85rem; padding: 14px 0; }
 .ps-solo { margin-bottom: 14px; }
 .ps-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; flex-shrink: 0; }
 
@@ -34,7 +34,7 @@
 }
 .ps-ov-total { display: flex; flex-direction: column; align-items: flex-start; padding-right: 26px; border-right: 1px solid #f0e8e9; }
 .ps-ov-num { font-size: 2.6rem; font-weight: 800; color: #2d2326; line-height: 1; font-variant-numeric: tabular-nums; }
-.ps-ov-label { display: block; font-size: 0.78rem; color: #8a7a7d; margin-top: 4px; }
+.ps-ov-label { display: block; font-size: 0.78rem; color: #796b6d; margin-top: 4px; }
 .ps-ov-label.strong { color: #3d2a2e; font-weight: 700; font-size: 0.86rem; margin-top: 0; }
 .ps-ov-stages h3 { margin-bottom: 10px; }
 .ps-stack { display: flex; gap: 2px; height: 18px; border-radius: 6px; overflow: hidden; background: #f3eeee; }
@@ -81,7 +81,7 @@
 .ps-col:hover .ps-col-bar, .ps-col:focus-visible .ps-col-bar { filter: brightness(0.85); }
 .ps-gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed #eef1f5; pointer-events: none; }
 .ps-xlabels { display: flex; gap: 6px; padding: 6px 2px 0; }
-.ps-xlabels span { flex: 1; text-align: center; font-size: 0.7rem; color: #8a7a7d; max-width: 60px; margin: 0 auto; }
+.ps-xlabels span { flex: 1; text-align: center; font-size: 0.7rem; color: #796b6d; max-width: 60px; margin: 0 auto; }
 
 /* type x year table */
 .ps-table-card { margin-bottom: 14px; }
@@ -89,7 +89,7 @@
 .ps-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 520px; }
 .ps-table th, .ps-table td { padding: 9px 12px; border-bottom: 1px solid #f3ecec; text-align: center; }
 .ps-table thead th {
-  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: #8a7a7d;
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px; color: #796b6d;
   font-weight: 600; background: #faf7f7;
 }
 .ps-table th[scope="row"], .ps-table thead th:first-child { text-align: left; color: #3d3235; font-weight: 500; }

@@ -251,7 +251,7 @@ const AdminOverview = ({ users }) => {
                 return (
                   <tr key={u.user_id}>
                     <td><strong>{personName(u)}</strong></td>
-                    <td style={{ color: '#718096' }}>{u.email}</td>
+                    <td style={{ color: '#616e80' }}>{u.email}</td>
                     <td>
                       <span className={`badge ${roleBadge(u.role_type)}`}>
                         {ROLE_LABELS[u.role_type] || u.role_type}

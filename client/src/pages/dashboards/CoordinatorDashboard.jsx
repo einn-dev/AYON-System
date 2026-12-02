@@ -44,7 +44,7 @@ const Overview = ({ proposals }) => {
               <tr key={p.proposal_id}>
                 <td><strong>{personName(p)}</strong></td>
                 <td>{p.title}</td>
-                <td style={{ fontSize: '0.82rem', color: '#718096' }}>
+                <td style={{ fontSize: '0.82rem', color: '#616e80' }}>
                   {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                 </td>
                 <td>

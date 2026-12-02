@@ -5,8 +5,8 @@
    ───────────────────────────────────────────────────────────── */
 
 .ac-title { font-weight: 600; color: #3d3235; }
-.ac-sub   { display: block; font-size: 0.76rem; color: #8a7a7d; margin-top: 2px; }
-.ac-note  { font-size: 0.8rem; color: #8a7a7d; margin-top: 2px; }
+.ac-sub   { display: block; font-size: 0.76rem; color: #796b6d; margin-top: 2px; }
+.ac-note  { font-size: 0.8rem; color: #796b6d; margin-top: 2px; }
 .ac-cell-title { max-width: 360px; }
 
 /* "Approved but not yet stored" list */
@@ -32,7 +32,7 @@
   display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 7px 14px;
   font-size: 0.86rem; margin: 0 0 14px;
 }
-.ac-dl dt { color: #8a7a7d; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.6px; padding-top: 2px; }
+.ac-dl dt { color: #796b6d; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.6px; padding-top: 2px; }
 .ac-dl dd { margin: 0; overflow-wrap: anywhere; }
 
 .ac-box {
@@ -41,7 +41,7 @@
 }
 .ac-box h4 {
   margin: 0 0 8px; font-size: 0.74rem; text-transform: uppercase;
-  letter-spacing: 0.7px; color: #8a7a7d; font-weight: 600;
+  letter-spacing: 0.7px; color: #796b6d; font-weight: 600;
 }
 .ac-box .ac-dl { margin: 0; }
 .ac-hist { margin: 0; padding-left: 18px; font-size: 0.82rem; color: #5e5155; }
@@ -50,7 +50,7 @@
 .modal.ac-wide { max-width: 600px; }
 .ac-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .ac-textarea { min-height: 76px; resize: vertical; }
-.ac-count { font-size: 0.72rem; color: #8a7a7d; text-align: right; }
+.ac-count { font-size: 0.72rem; color: #796b6d; text-align: right; }
 
 @media (max-width: 720px) {
   .ac-bar { grid-template-columns: 1fr 70px 28px; }

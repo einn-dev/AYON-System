@@ -144,7 +144,7 @@
 }
 .reg-sub {
   font-size: calc(var(--reg-font) - 0.1rem);
-  color: #8a7a7d;
+  color: #796b6d;
   margin: 0 0 calc(var(--reg-gap-y) + 4px);
 }
 
@@ -217,7 +217,7 @@
   font-size: calc(var(--reg-label) - 0.02rem);
   font-weight: 600;
   line-height: 1.2;
-  color: #a08a8e;
+  color: #7c6a6d;
 }
 
 .reg-terms {
@@ -253,7 +253,7 @@
 .reg-footer {
   text-align: center;
   font-size: 0.84rem;
-  color: #8a7a7d;
+  color: #796b6d;
   margin-top: 16px;
 }
 .reg-footer a { color: #8d1b2d; font-weight: 600; text-decoration: none; }

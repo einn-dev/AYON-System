@@ -49,7 +49,7 @@
   margin-top: 8px; padding: 10px; border: 1px solid #efe5e6; border-radius: 8px;
 }
 .ann-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ann-hint { font-size: 0.76rem; color: #8a7a7d; margin-top: 4px; }
+.ann-hint { font-size: 0.76rem; color: #796b6d; margin-top: 4px; }
 .ann-row-msg { font-size: 0.8rem; color: #6b5e61; margin-top: 3px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .ann-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 640px) {

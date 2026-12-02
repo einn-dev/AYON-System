@@ -175,20 +175,20 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
             <tbody>
               {pager.rows.map((p, i) => (
                 <tr key={p.proposal_id}>
-                  <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                  <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>
                       {[p.college, p.department].filter(Boolean).join(' · ') || '—'}
                     </div>
                   </td>
                   <td style={{ maxWidth: 240 }}>
                     {p.title}
                     {roundOf(p) > 1 && (
-                      <div style={{ fontSize: '0.72rem', color: '#8a7413' }}>Resubmitted (round {roundOf(p)})</div>
+                      <div style={{ fontSize: '0.72rem', color: '#7e6a11' }}>Resubmitted (round {roundOf(p)})</div>
                     )}
                   </td>
-                  <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
                   <WaitCell p={p} />
@@ -231,7 +231,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
           <div className="panel-body">
             <ProposalTracker proposal={selected} />
             <div style={{ marginBottom: 20 }}>
-              <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
+              <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
                 Title
               </p>
               <p style={{ fontWeight: 700, color: '#1a3a5c', fontSize: '1rem', lineHeight: 1.5, margin: 0 }}>
@@ -241,7 +241,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
 
             {selected.description && (
               <div style={{ marginBottom: 16 }}>
-                <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
+                <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
                   Abstract
                 </p>
                 <p style={{
@@ -266,7 +266,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
                 { label: 'Date Submitted', value: fmt(selected.submitted_at) },
               ].map(item => (
                 <div key={item.label}>
-                  <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 3px' }}>
+                  <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 3px' }}>
                     {item.label}
                   </p>
                   <p style={{ fontWeight: 600, color: '#1a3a5c', margin: 0, fontSize: '0.875rem', overflowWrap: 'anywhere' }}>
@@ -293,7 +293,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
                 onChange={e => { setNote(e.target.value); setAlert(null); }}
                 placeholder="A note for the next level, or what the researcher needs to fix if you return it."
                 style={{ resize: 'vertical' }} disabled={saving} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#8a7a7d', marginTop: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: '#796b6d', marginTop: 4 }}>
                 <span>Optional to endorse. Required to return, at least {NOTE_MIN} characters.</span>
                 <span>{clean.length}/{NOTE_MAX}</span>
               </div>
@@ -388,13 +388,13 @@ export const EndorsedHistory = () => {
                   <td><strong>{e.researcher || '—'}</strong></td>
                   <td style={{ maxWidth: 220 }}>
                     {e.title}
-                    {Number(e.round) > 1 && <div style={{ fontSize: '0.72rem', color: '#718096' }}>Round {e.round}</div>}
+                    {Number(e.round) > 1 && <div style={{ fontSize: '0.72rem', color: '#616e80' }}>Round {e.round}</div>}
                   </td>
                   <td>
                     <span className={`badge ${e.endorse_status === 'endorsed' ? 'badge-green' : 'badge-red'}`}>
                       {e.endorse_status === 'endorsed' ? 'Endorsed' : 'Returned'}
                     </span>
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>{fmt(e.date)}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{fmt(e.date)}</div>
                   </td>
                   <td style={{ maxWidth: 260, fontSize: '0.82rem', color: '#4a4044', overflowWrap: 'anywhere' }}>
                     {e.remarks || '—'}
@@ -403,7 +403,7 @@ export const EndorsedHistory = () => {
                     <span className={`badge ${ENDORSER_BADGE[e.proposal_status] || 'badge-gray'}`}>
                       {statusText(e.proposal_status)}
                     </span>
-                    <div style={{ fontSize: '0.74rem', color: '#718096', marginTop: 2 }}>
+                    <div style={{ fontSize: '0.74rem', color: '#616e80', marginTop: 2 }}>
                       {whereNow({ status: e.proposal_status, endorsement_stage: e.endorsement_stage, returned_by_role: e.returned_by_role })}
                     </div>
                   </td>

@@ -199,7 +199,7 @@ const ExternalResearchPage = () => {
                 <label htmlFor="ext-people">Project Members<Req /></label>
                 <input id="ext-people" value={form.researchers} maxLength={1000} onChange={set('researchers')}
                   placeholder="e.g. Nur Ain Lucman; Jamal Macapado" />
-                <small style={{ color: '#718096' }}>Separate names with semicolons. Write “None” if you worked alone.</small>
+                <small style={{ color: '#616e80' }}>Separate names with semicolons. Write “None” if you worked alone.</small>
               </div>
               <div className="form-row">
                 <div className="form-group">
@@ -222,7 +222,7 @@ const ExternalResearchPage = () => {
                 <label htmlFor="ext-abstract">Abstract<Req /></label>
                 <textarea id="ext-abstract" rows={5} value={form.description} onChange={set('description')}
                   placeholder={`Not more than ${ABSTRACT_WORDS} words`} style={{ resize: 'vertical' }} />
-                <small style={{ color: words > ABSTRACT_WORDS ? '#c53030' : '#718096' }}>{words}/{ABSTRACT_WORDS} words</small>
+                <small style={{ color: words > ABSTRACT_WORDS ? '#c53030' : '#616e80' }}>{words}/{ABSTRACT_WORDS} words</small>
               </div>
 
               <div className="form-row">
@@ -276,7 +276,7 @@ const ExternalResearchPage = () => {
                   {pager.rows.map(x => (
                     <tr key={x.external_id}>
                       <td><strong>{x.title}</strong><br />
-                        <small style={{ color: '#718096' }}>
+                        <small style={{ color: '#616e80' }}>
                           {x.project_leader || '—'} · Uploaded {x.uploaded_at ? dateText(x.uploaded_at) : '—'}
                         </small></td>
                       <td>{x.external_agency || '—'}</td>

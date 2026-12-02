@@ -26,7 +26,7 @@ export const AmountCell = ({ p }) => {
 
 /* a date cell ("—" when unknown) */
 export const DateCell = ({ value }) => (
-  <td style={{ color: '#718096', whiteSpace: 'nowrap' }}>{value ? dateText(value) : '—'}</td>
+  <td style={{ color: '#616e80', whiteSpace: 'nowrap' }}>{value ? dateText(value) : '—'}</td>
 );
 
 /* oldest first, so the longest wait is on top */

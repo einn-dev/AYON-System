@@ -90,14 +90,14 @@ const RepositoryBrowser = ({ endpoint = '/repository', intro, note }) => {
               <tr key={r.repo_id}>
                 <td>
                   <div style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{r.title}</div>
-                  <span style={{ fontSize: '0.78rem', color: '#8a7a7d' }}>{[r.author, r.college].filter(Boolean).join(' · ') || '—'}</span>
+                  <span style={{ fontSize: '0.78rem', color: '#796b6d' }}>{[r.author, r.college].filter(Boolean).join(' · ') || '—'}</span>
                 </td>
                 <td style={{ fontSize: '0.82rem', color: '#5e5155' }}>{repoTypeLabel(r)}</td>
                 <td><span className={`badge ${ACCESS_BADGE[r.access_type] || 'badge-gray'}`}>{r.access_type === 'public' ? 'Public' : 'Private'}</span></td>
-                <td style={{ color: '#718096', whiteSpace: 'nowrap' }}>{fmt(r.store_date)}</td>
+                <td style={{ color: '#616e80', whiteSpace: 'nowrap' }}>{fmt(r.store_date)}</td>
                 <td>
                   {r.file_path ? <FileButtons path={r.file_path} label={r.title} />
-                    : <span style={{ color: '#a0aec0', fontSize: '0.82rem' }}>No file</span>}
+                    : <span style={{ color: '#646d78', fontSize: '0.82rem' }}>No file</span>}
                 </td>
               </tr>
             ))}
@@ -110,7 +110,7 @@ const RepositoryBrowser = ({ endpoint = '/repository', intro, note }) => {
           </tbody>
         </table>
         {pager.bar}
-        <div className="am-legend" style={{ padding: '10px 20px', borderTop: '1px solid #efe5e6', fontSize: '0.8rem', color: '#8a7a7d' }}>
+        <div className="am-legend" style={{ padding: '10px 20px', borderTop: '1px solid #efe5e6', fontSize: '0.8rem', color: '#796b6d' }}>
           {note || 'Approved submissions are stored automatically as Private. Only the researcher who owns it, or the Administrator, can make it Public.'}
         </div>
       </div>
