@@ -61,6 +61,8 @@ export const useTip = () => {
   const bind = (title, text) => ({
     onMouseMove:  (e) => setTip({ x: e.clientX + 14, y: e.clientY + 14, title, text }),
     onMouseLeave: () => setTip(null),
+    /* keyboard: show the same tip under the bar while it has focus */
+    onFocus:      (e) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ x: r.left, y: r.bottom + 8, title, text }); },
     onBlur:       () => setTip(null),
   });
   const node = tip && (
@@ -98,10 +100,11 @@ export const Columns = ({ cols, bind, caption }) => {
   const top = Math.max(1, ...cols.map(c => c.count));
   return (
     <>
-      <div className="ps-cols" role="img" aria-label={caption}>
+      <div className="ps-cols" role="group" aria-label={caption}>
         {[25, 50, 75].map(p => <div key={p} className="ps-gridline" style={{ bottom: `${p}%` }} />)}
         {cols.map(c => (
-          <div key={c.key} className="ps-col" tabIndex={0} {...bind(c.long || c.label, plural(c.count))}>
+          <div key={c.key} className="ps-col" tabIndex={0} role="img" aria-label={`${c.long || c.label}: ${plural(c.count)}`}
+            {...bind(c.long || c.label, plural(c.count))}>
             {c.count > 0 && <span className="ps-col-cap">{c.count}</span>}
             <div className={`ps-col-bar${c.count ? '' : ' zero'}`} style={{ height: `${(c.count / top) * 86}%` }} />
           </div>
@@ -142,10 +145,10 @@ export const StageOverview = ({ total, totalLabel, stages, bind, extra = null })
         <h3>Where they stand</h3>
         {total ? (
           <>
-            <div className="ps-stack" role="img"
+            <div className="ps-stack" role="group"
               aria-label={stages.filter(s => s.count).map(s => `${s.label} ${s.count}`).join(', ')}>
               {stages.filter(s => s.count).map(s => (
-                <span key={s.k} className="ps-seg" tabIndex={0} style={{ flexGrow: s.count, background: s.color }}
+                <span key={s.k} className="ps-seg" tabIndex={0} role="img" style={{ flexGrow: s.count, background: s.color }}
                   aria-label={`${s.label}: ${plural(s.count)}, ${pct(s.count, total)}%`}
                   {...bind(s.label, `${plural(s.count)} · ${pct(s.count, total)}%`)} />
               ))}
