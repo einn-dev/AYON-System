@@ -261,5 +261,5 @@ const removeAllFiles = async (proposalId, extraPath = null) => {
 module.exports = {
   MAX_MB, MAX_SUPPORTING, MAX_FILES, LABEL_MAX, MAIN_LABEL, SUPPORTING_LABELS, ALLOWED_MIME, contentProblem,
   readUpload, readIds, uploadAll, listFiles, attachFiles, planChange, applyChange,
-  removeKeys, removeAllFiles, publicFile, keyFromPath,
+  removeKeys, removeAllFiles, publicFile, keyFromPath, putFile,
 };

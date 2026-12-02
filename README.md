@@ -96,6 +96,20 @@ It puts the institute's research services in one place. Researchers submit propo
 
 A Terminal Report goes to the College Dean, then the MSIRC Special Assistant, then the MSIRC Director, who accepts it. Once accepted, the research is marked Completed and the report is added to its Repository entry.
 
+**The file in the Research Repository.** Every approved submission is added to the Repository as Private, with the file that holds the research itself:
+
+| Submission | File in the Repository |
+|---|---|
+| Research Spotlight | Main Proposal Document |
+| Form 005, Internally Funded Research | a PDF of the filled-in MSIRC Form 005 (same layout as the paper form), made by AYON when it is approved. Phone numbers, emails and the signature image are left out, because the entry can be made Public |
+| Form 001, Travel Subsidy | Full Manuscript |
+| Form 003, Oral Presentation | Presentation Article |
+| Form 002, Publication Incentive | Published Article |
+| Form 004, Publication Incentive | Copy of the Book or Chapter |
+| Form 008, Travel Subsidy (no paper) | Request Letter |
+
+When a Terminal Report is accepted, it replaces that file. The rules are in `server/utils/autoRepository.js`. Entries stored before this rule can be updated once with `node scripts/update-repository-files.js` (run in `server/`; add `--apply` to make the changes).
+
 ---
 
 ## How a proposal moves
