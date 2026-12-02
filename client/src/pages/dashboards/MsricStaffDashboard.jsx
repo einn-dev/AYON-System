@@ -65,7 +65,7 @@ const Overview = ({ proposals }) => {
               <tr key={p.proposal_id}>
                 <td><strong>{personName(p)}</strong></td>
                 <td>{p.title}</td>
-                <td style={{ fontSize: '0.82rem', color: '#718096' }}>
+                <td style={{ fontSize: '0.82rem', color: '#616e80' }}>
                   {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                 </td>
                 <td>
@@ -73,7 +73,7 @@ const Overview = ({ proposals }) => {
                     {statusLabel(p.status)}
                   </span>
                 </td>
-                <td style={{ color: '#718096' }}>
+                <td style={{ color: '#616e80' }}>
                   {p.submitted_at ? dateText(p.submitted_at) : '—'}
                 </td>
               </tr>
@@ -120,7 +120,7 @@ const AllSubmissions = ({ proposals }) => {
           <div className="toolbar">
             <input className="search-input" placeholder="Search by name or title…"
               value={search} onChange={e => setSearch(e.target.value)} />
-            <select className="search-input" style={{ minWidth: 160 }}
+            <select className="search-input" aria-label="Filter by status" style={{ minWidth: 160 }}
               value={filter} onChange={e => setFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               {STATUS_ORDER.filter(s => s !== 'for_endorsement').map(s => (
@@ -139,13 +139,13 @@ const AllSubmissions = ({ proposals }) => {
           <tbody>
             {pager.rows.map((p, i) => (
               <tr key={p.proposal_id} data-pid={p.proposal_id}>
-                <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                 <td>
                   <strong>{personName(p)}</strong>
-                  <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.college || '—'}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.college || '—'}</div>
                 </td>
                 <td>{p.title}</td>
-                <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                   {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                 </td>
                 <td>
@@ -159,7 +159,7 @@ const AllSubmissions = ({ proposals }) => {
                     <div className="q-since">{waitText(waitDays(p))}</div>
                   )}
                 </td>
-                <td style={{ color: '#718096' }}>
+                <td style={{ color: '#616e80' }}>
                   {p.submitted_at ? dateText(p.submitted_at) : '—'}
                 </td>
               </tr>

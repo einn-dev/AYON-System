@@ -60,21 +60,21 @@ const ChangePasswordBox = () => {
       <MessageToast message={alert} onClose={() => setAlert(null)} />
 
       <div className="form-group">
-        <label>Current Password</label>
-        <PasswordInput name="current_password" value={current} autoComplete="current-password"
+        <label htmlFor="cp-current-password">Current Password</label>
+        <PasswordInput id="cp-current-password" name="current_password" value={current} autoComplete="current-password"
           onChange={clear(setCurrent)} />
       </div>
 
       <div className="form-row">
         <div className="form-group">
-          <label>New Password</label>
-          <PasswordInput name="new_password" value={password} autoComplete="new-password"
+          <label htmlFor="cp-new-password">New Password</label>
+          <PasswordInput id="cp-new-password" name="new_password" value={password} autoComplete="new-password"
             placeholder="Min. 8 characters" onChange={clear(setPassword)} />
           <PasswordStrength value={password} />
         </div>
         <div className="form-group">
-          <label>Confirm New Password</label>
-          <PasswordInput name="confirm_password" value={confirm} autoComplete="new-password"
+          <label htmlFor="cp-confirm-new-password">Confirm New Password</label>
+          <PasswordInput id="cp-confirm-new-password" name="confirm_password" value={confirm} autoComplete="new-password"
             placeholder="Repeat password" onChange={clear(setConfirm)} />
         </div>
       </div>

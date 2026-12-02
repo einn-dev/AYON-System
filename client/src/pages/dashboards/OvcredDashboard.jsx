@@ -83,13 +83,13 @@ const Overview = ({ proposals }) => {
                 <tr key={p.proposal_id}>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.78rem', color: '#718096' }}>{p.college || '—'}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#616e80' }}>{p.college || '—'}</div>
                   </td>
                   <td style={{ maxWidth: 220 }}>{p.title}</td>
-                  <td style={{ fontSize: '0.82rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.82rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
-                  <td style={{ color: '#718096' }}>
+                  <td style={{ color: '#616e80' }}>
                     {p.submitted_at ? dateText(p.submitted_at) : '—'}
                   </td>
                   <td>
@@ -215,13 +215,13 @@ const ForApproval = ({ proposals, onRefresh }) => {
             <tbody>
               {pager.rows.map((p, i) => (
                 <tr key={p.proposal_id} data-pid={p.proposal_id}>
-                  <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                  <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.department || '—'}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.department || '—'}</div>
                   </td>
                   <td style={{ maxWidth: 200 }}>{p.title}</td>
-                  <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
                   <td>{p.college || '—'}</td>
@@ -265,7 +265,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
               <div className="panel-body">
                 <ProposalTracker proposal={selected} />
                 <div style={{ marginBottom: 20 }}>
-                  <p style={{ fontSize: '0.72rem', color: '#718096',
+                  <p style={{ fontSize: '0.72rem', color: '#616e80',
                     textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
                     Title
                   </p>
@@ -277,7 +277,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
 
                 {selected.description && (
                   <div style={{ marginBottom: 20 }}>
-                    <p style={{ fontSize: '0.72rem', color: '#718096',
+                    <p style={{ fontSize: '0.72rem', color: '#616e80',
                       textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
                       Abstract
                     </p>
@@ -305,7 +305,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
                       ? dateText(selected.submitted_at) : '—' },
                   ].map(item => (
                     <div key={item.label}>
-                      <p style={{ fontSize: '0.72rem', color: '#718096',
+                      <p style={{ fontSize: '0.72rem', color: '#616e80',
                         textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 3px' }}>
                         {item.label}
                       </p>
@@ -327,12 +327,12 @@ const ForApproval = ({ proposals, onRefresh }) => {
                 <div className="panel-header"><h2>VCRED Decision</h2></div>
                 <div className="panel-body">
                   <div className="form-group">
-                    <label>Remarks / Reason for Rejecting</label>
-                    <textarea rows={4} value={remarks} maxLength={500}
+                    <label htmlFor="vc-remarks-reason-for-rejecting">Remarks / Reason for Rejecting</label>
+                    <textarea id="vc-remarks-reason-for-rejecting" rows={4} value={remarks} maxLength={500}
                       onChange={e => setRemarks(e.target.value)}
                       placeholder="Add your remarks. To reject, tell the researcher why."
                       style={{ resize: 'vertical' }} />
-                    <p className="field-hint" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#718096', margin: '4px 0 0' }}>
+                    <p className="field-hint" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#616e80', margin: '4px 0 0' }}>
                       <span>Required to reject, at least 10 characters. If you reject, the researcher sees this as the reason.</span>
                       <span>{remarks.trim().length}/500</span>
                     </p>
@@ -423,13 +423,13 @@ const FilteredList = ({ proposals, statusFilter }) => {
           <tbody>
             {pager.rows.map((p, i) => (
               <tr key={p.proposal_id}>
-                <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                 <td>
                   <strong>{personName(p)}</strong>
-                  <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.department || '—'}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.department || '—'}</div>
                 </td>
                 <td>{p.title}</td>
-                <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                   {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                 </td>
                 <td>{p.college || '—'}</td>

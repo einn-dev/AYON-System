@@ -134,7 +134,7 @@ html.ayon-app { font-size: 112.5%; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;
 }
 .user-email {
-  font-size: 12.16px; color: rgba(255,255,255,0.45);
+  font-size: 12.16px; color: rgba(255,255,255,0.6);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;
 }
 .layout.collapsed .user-details { display: none; }
@@ -207,7 +207,7 @@ html.ayon-app { font-size: 112.5%; }
   font-size: 1.4rem; font-weight: 700;
   color: #5e1420; margin: 0 0 4px;
 }
-.page-header p { font-size: 0.875rem; color: #8a7a7d; margin: 0; }
+.page-header p { font-size: 0.875rem; color: #796b6d; margin: 0; }
 
 /* ── Stat Cards ── */
 .stats-grid {
@@ -270,7 +270,7 @@ html.ayon-app { font-size: 112.5%; }
 .data-table th {
   text-align: left; padding: 10px 14px;
   font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px;
-  color: #8a7a7d; font-weight: 600;
+  color: #796b6d; font-weight: 600;
   border-bottom: 1px solid #efe5e6;
   background: #faf7f7;
 }
@@ -294,7 +294,7 @@ html.ayon-app { font-size: 112.5%; }
 .badge-blue   { background: #f7e6e9; color: #8d1b2d; }
 .badge-green  { background: #f0fff4; color: #276749; }
 .badge-red    { background: #fff5f5; color: #c53030; }
-.badge-amber  { background: #faf3d9; color: #8a7413; }
+.badge-amber  { background: #faf3d9; color: #7e6a11; }
 .badge-gray   { background: #f7f4f4; color: #6b5e61; }
 .badge-purple { background: #faf5ff; color: #6b46c1; }
 
@@ -422,7 +422,7 @@ html.ayon-app { font-size: 112.5%; }
 .empty-state p { font-size: 0.9rem; margin: 8px auto 0; max-width: 460px; line-height: 1.55; }
 .empty-state .btn { margin-top: 14px; }
 
-.empty-state.loading-state { color: #8a7a7d; }
+.empty-state.loading-state { color: #796b6d; }
 .empty-state.loading-state::before {
   width: 28px; height: 28px; margin-bottom: 2px; background: none;
   border: 3px solid #ecdadd; border-top-color: #8d1b2d;
@@ -469,7 +469,7 @@ html.ayon-app { font-size: 112.5%; }
 /* the whole page while a dashboard opens (div. so it wins over older .loading rules) */
 div.loading {
   display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
-  min-height: 100vh; font-size: 0.9rem; color: #8a7a7d; background: #faf7f7;
+  min-height: 100vh; font-size: 0.9rem; color: #796b6d; background: #faf7f7;
 }
 div.loading::after { display: none; }   /* the spinner replaces the moving dots */
 div.loading::before {
@@ -502,7 +502,7 @@ div.loading::before {
   color: #6b5e61; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.live-toast-body small { color: #8a7a7d; }
+.live-toast-body small { color: #796b6d; }
 .live-toast-link {
   align-self: flex-start; margin-top: 6px; background: none; border: none; padding: 0;
   font: inherit; font-size: 0.8rem; font-weight: 600; color: #8d1b2d; cursor: pointer;
@@ -518,7 +518,7 @@ div.loading::before {
 /* ── Approved Research Spotlight list (Grants and Incentives, step 1) ── */
 .spot-list { border: none; padding: 0; margin: 20px 0 0; min-width: 0; }
 .spot-list legend { font-weight: 600; color: #1a3a5c; font-size: 0.9rem; padding: 0; margin-bottom: 2px; }
-.spot-hint { font-size: 0.8rem; color: #718096; margin: 0 0 10px; }
+.spot-hint { font-size: 0.8rem; color: #616e80; margin: 0 0 10px; }
 .spot-item {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px;
   border: 2px solid #e8edf2; border-radius: 10px; background: #fff; cursor: pointer;
@@ -530,12 +530,12 @@ div.loading::before {
 /* a Spotlight that already has an application on the same form: shown, not choosable */
 .spot-item.used { background: #f7f7f8; border-style: dashed; cursor: not-allowed; }
 .spot-item.used:hover { border-color: #e2e8f0; }
-.spot-item.used .spot-text b { color: #718096; }
-.spot-item.used .badge { background: #edf2f7; color: #718096; }
+.spot-item.used .spot-text b { color: #616e80; }
+.spot-item.used .badge { background: #edf2f7; color: #616e80; }
 .spot-item:focus-within { outline: 2px solid #cf9f4d; outline-offset: 2px; }
 .spot-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .spot-text b { color: #2d3748; font-size: 0.9rem; overflow-wrap: anywhere; }
-.spot-text small { color: #718096; font-size: 0.76rem; }
+.spot-text small { color: #616e80; font-size: 0.76rem; }
 
 .spot-item.off { opacity: 0.6; cursor: not-allowed; background: #f7f7f8; }
 
@@ -609,7 +609,7 @@ div.loading::before {
 /* "Account" label above My Profile in the menu */
 .nav-section {
   margin: 14px 12px 4px; font-size: 0.66rem; font-weight: 700; letter-spacing: 1.2px;
-  text-transform: uppercase; color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase; color: rgba(255, 255, 255, 0.6);
 }
 .layout.collapsed .nav-section { font-size: 0; height: 1px; margin: 12px 14px 6px; background: rgba(255, 255, 255, 0.2); }
 /* ── A faint AYON logo behind the pages, so wide screens do not look plain ──
@@ -647,5 +647,5 @@ div.loading::before {
 /* office queues: how long a proposal has waited */
 .q-wait { color: #4a3f42; font-weight: 600; }
 .q-late { color: #b3261e; font-weight: 700; }
-.q-since { font-size: 0.72rem; color: #8a7a7d; }
-.q-none { color: #b3a5a8; }
+.q-since { font-size: 0.72rem; color: #796b6d; }
+.q-none { color: #7b7173; }

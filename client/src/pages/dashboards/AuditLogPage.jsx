@@ -299,14 +299,14 @@ const AuditLogPage = () => {
           <div className="toolbar">
             <input className="search-input" placeholder="Search by person…"
               value={search} onChange={e => setSearch(e.target.value)} />
-            <select className="search-input" style={{ minWidth: 170 }}
+            <select className="search-input" aria-label="Filter by action" style={{ minWidth: 170 }}
               value={action} onChange={e => { setAction(e.target.value); setPage(1); }}>
               <option value="">All Actions</option>
               {Object.entries(ACTIONS).map(([key, a]) => (
                 <option key={key} value={key}>{a.label}</option>
               ))}
             </select>
-            <input className="search-input" type="date" style={{ minWidth: 150 }}
+            <input className="search-input" aria-label="Filter by date" type="date" style={{ minWidth: 150 }}
               value={date} onChange={e => { setDate(e.target.value); setPage(1); }} />
             {filtersOn && (
               <button className="btn btn-outline btn-sm" onClick={() => {

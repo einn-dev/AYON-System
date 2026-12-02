@@ -89,13 +89,13 @@ const Overview = ({ proposals }) => {
                 <tr key={p.proposal_id}>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.78rem', color: '#718096' }}>{p.college || '—'}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#616e80' }}>{p.college || '—'}</div>
                   </td>
                   <td style={{ maxWidth: 220 }}>{p.title}</td>
-                  <td style={{ fontSize: '0.82rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.82rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
-                  <td style={{ color: '#718096' }}>
+                  <td style={{ color: '#616e80' }}>
                     {p.submitted_at ? dateText(p.submitted_at) : '—'}
                   </td>
                   <td>
@@ -246,13 +246,13 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
             <tbody>
               {pager.rows.map((p, i) => (
                 <tr key={p.proposal_id} data-pid={p.proposal_id}>
-                  <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                  <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.college || '—'}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.college || '—'}</div>
                   </td>
                   <td style={{ maxWidth: 200 }}>{p.title}</td>
-                  <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
                   <AmountCell p={p} />
@@ -296,7 +296,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
               <div className="panel-body">
                 <ProposalTracker proposal={selected} />
                 <div style={{ marginBottom: 20 }}>
-                  <p style={{ fontSize: '0.72rem', color: '#718096',
+                  <p style={{ fontSize: '0.72rem', color: '#616e80',
                     textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
                     Title
                   </p>
@@ -308,7 +308,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
 
                 {selected.description && (
                   <div style={{ marginBottom: 20 }}>
-                    <p style={{ fontSize: '0.72rem', color: '#718096',
+                    <p style={{ fontSize: '0.72rem', color: '#616e80',
                       textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>
                       Abstract
                     </p>
@@ -333,7 +333,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
                     { label: 'Date Submitted',value: selected.submitted_at ? dateText(selected.submitted_at) : '—' },
                   ].map(item => (
                     <div key={item.label}>
-                      <p style={{ fontSize: '0.72rem', color: '#718096',
+                      <p style={{ fontSize: '0.72rem', color: '#616e80',
                         textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 3px' }}>
                         {item.label}
                       </p>
@@ -357,12 +357,12 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
                     <FormChecklist proposal={selected} role="msric_director" value={formCheck} disabled={saving}
                       onChange={(v) => { setFormCheck(v); setAlert(null); }} />
                     <div className="form-group">
-                      <label>Remarks / Reason for Rejecting</label>
-                      <textarea rows={5} value={remarks} maxLength={500}
+                      <label htmlFor="dir-remarks-reason-for-rejecting">Remarks / Reason for Rejecting</label>
+                      <textarea id="dir-remarks-reason-for-rejecting" rows={5} value={remarks} maxLength={500}
                         onChange={e => setRemarks(e.target.value)}
                         placeholder={`Add your remarks about this ${wordFor(selected).p}. To reject, tell the researcher why.`}
                         style={{ resize: 'vertical' }} />
-                      <p className="field-hint" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#718096', margin: '4px 0 0' }}>
+                      <p className="field-hint" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: '#616e80', margin: '4px 0 0' }}>
                         <span>Required to reject, at least 10 characters. If you reject, the researcher sees this as the reason.</span>
                         <span>{remarks.trim().length}/500</span>
                       </p>
@@ -412,7 +412,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
                 <div className="panel-header"><h2>Decision</h2></div>
                 <div className="panel-body">
                   <div style={{ marginBottom: 12 }}>
-                    <p style={{ fontSize: '0.72rem', color: '#718096',
+                    <p style={{ fontSize: '0.72rem', color: '#616e80',
                       textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>
                       Status
                     </p>

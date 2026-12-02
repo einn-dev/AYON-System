@@ -86,15 +86,15 @@ const ResetPasswordPage = () => {
         ) : (
           <form className="auth-form" onSubmit={submit} noValidate>
             <h2 style={{ marginBottom: 0 }}>Choose a New Password</h2>
-            <p style={{ textAlign: 'center', color: '#8a7a7d', fontSize: '0.88rem', lineHeight: 1.55 }}>
+            <p style={{ textAlign: 'center', color: '#796b6d', fontSize: '0.88rem', lineHeight: 1.55 }}>
               You will be signed out on all devices.
             </p>
 
             {error && <p className="auth-error" role="alert">{error}</p>}
 
             <div className="form-group">
-              <label>New Password</label>
-              <PasswordInput
+              <label htmlFor="rpw-new-password">New Password</label>
+              <PasswordInput id="rpw-new-password"
                 name="new_password" value={password} autoComplete="new-password"
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
               />
@@ -102,8 +102,8 @@ const ResetPasswordPage = () => {
             </div>
 
             <div className="form-group">
-              <label>Confirm New Password</label>
-              <PasswordInput
+              <label htmlFor="rpw-confirm-new-password">Confirm New Password</label>
+              <PasswordInput id="rpw-confirm-new-password"
                 name="confirm_password" value={confirm} autoComplete="new-password"
                 onChange={(e) => { setConfirm(e.target.value); setError(''); }}
               />

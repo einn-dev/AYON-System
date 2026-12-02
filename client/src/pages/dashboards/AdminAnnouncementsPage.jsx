@@ -249,13 +249,13 @@ const AdminAnnouncementsPage = () => {
         <div className="panel-header">
           <div className="toolbar">
             <select className="search-input" style={{ minWidth: 180 }} value={filter}
-              onChange={(e) => setFilter(e.target.value)} aria-label="Filter">
+              onChange={(e) => setFilter(e.target.value)} aria-label="Filter announcements">
               <option value="">All</option>
               <option value="showing">Showing now</option>
               <option value="scheduled">Scheduled</option>
               <option value="ended">Ended or hidden</option>
             </select>
-            <span style={{ fontSize: '0.8rem', color: '#8a7a7d' }}>
+            <span style={{ fontSize: '0.8rem', color: '#796b6d' }}>
               {shown.length} announcement{shown.length === 1 ? '' : 's'}
             </span>
           </div>
@@ -296,7 +296,7 @@ const AdminAnnouncementsPage = () => {
                   <td style={{ fontSize: '0.8rem' }}>{shownTo(a.audience)}</td>
                   <td style={{ fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
                     {fmt(a.show_from)}<br />
-                    <span style={{ color: '#8a7a7d' }}>to {a.show_until ? fmt(a.show_until) : 'until hidden'}</span>
+                    <span style={{ color: '#796b6d' }}>to {a.show_until ? fmt(a.show_until) : 'until hidden'}</span>
                   </td>
                   <td><span className={`badge ${st.badge}`}>{st.label}</span></td>
                   <td>

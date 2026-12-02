@@ -114,9 +114,9 @@ const Path = ({ waiting, bind }) => {
   const college  = waiting.slice(0, -4);
   const msirc    = waiting.slice(-4, -1);
   const returned = waiting[waiting.length - 1];
-  const Group = ({ title, steps, color }) => (
+  const Group = ({ title, steps, color, ink }) => (
     <div className="rp-path-group">
-      <h4 style={{ color }}>{title}</h4>
+      <h4 style={{ color: ink || color }}>{title}</h4>
       <ol className="rp-path">
         {steps.map(s => (
           <li key={s.label} className={s.count ? 'has' : ''} style={{ '--pc': color }} tabIndex={0}
@@ -131,7 +131,7 @@ const Path = ({ waiting, bind }) => {
   );
   return (
     <div className="rp-path-wrap">
-      <Group title="At the college" steps={college} color={STAGE.college} />
+      <Group title="At the college" steps={college} color={STAGE.college} ink="#2670c9" />
       <Group title="At MSIRC" steps={msirc} color={STAGE.msirc} />
       <div className={`rp-back${returned.count ? ' has' : ''}`} tabIndex={0}
         aria-label={`Returned for revision: ${plural(returned.count)} back with the researcher`}

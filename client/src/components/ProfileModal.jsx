@@ -235,39 +235,39 @@ const ProfileModal = ({ onClose, startTab = 'profile' }) => {
 
               <div className="form-row row-3">
                 <div className="form-group">
-                  <label>First Name</label>
-                  <input value={form.first_name || ''} autoComplete="off"
+                  <label htmlFor="pm-first-name">First Name</label>
+                  <input id="pm-first-name" value={form.first_name || ''} autoComplete="off"
                     onChange={e => setForm({ ...form, first_name: e.target.value })} />
                 </div>
                 <div className="form-group">
-                  <label>Middle Name</label>
-                  <input value={form.middle_name || ''} autoComplete="off" maxLength={50}
+                  <label htmlFor="pm-middle-name">Middle Name</label>
+                  <input id="pm-middle-name" value={form.middle_name || ''} autoComplete="off" maxLength={50}
                     onChange={e => setForm({ ...form, middle_name: e.target.value })} />
                 </div>
                 <div className="form-group">
-                  <label>Last Name</label>
-                  <input value={form.last_name || ''} autoComplete="off"
+                  <label htmlFor="pm-last-name">Last Name</label>
+                  <input id="pm-last-name" value={form.last_name || ''} autoComplete="off"
                     onChange={e => setForm({ ...form, last_name: e.target.value })} />
                 </div>
               </div>
               <div className="form-group">
-                <label>Email</label>
-                <input value={form.email || ''} disabled
-                  style={{ background: '#f0f4f8', color: '#a0aec0' }} />
+                <label htmlFor="pm-email">Email</label>
+                <input id="pm-email" value={form.email || ''} disabled
+                  style={{ background: '#f0f4f8', color: '#646d78' }} />
               </div>
               {showCollege && placeLocked && (
               <>
               <div className="form-row">
                 <div className="form-group">
-                  <label>College</label>
-                  <input value={form.college || ''} title={form.college || ''} disabled
-                    style={{ background: '#f0f4f8', color: '#718096' }} />
+                  <label htmlFor="pm-college">College</label>
+                  <input id="pm-college" value={form.college || ''} title={form.college || ''} disabled
+                    style={{ background: '#f0f4f8', color: '#616e80' }} />
                 </div>
                 {showDept && (
                 <div className="form-group">
-                  <label>Department</label>
-                  <input value={form.department || ''} title={form.department || ''} disabled
-                    style={{ background: '#f0f4f8', color: '#718096' }} />
+                  <label htmlFor="pm-department">Department</label>
+                  <input id="pm-department" value={form.department || ''} title={form.department || ''} disabled
+                    style={{ background: '#f0f4f8', color: '#616e80' }} />
                 </div>
                 )}
               </div>
@@ -277,8 +277,8 @@ const ProfileModal = ({ onClose, startTab = 'profile' }) => {
               {showCollege && !placeLocked && (
               <div className="form-row">
                 <div className="form-group">
-                  <label>College</label>
-                  <select value={form.college || ''} title={form.college || ''} autoComplete="off"
+                  <label htmlFor="pm-college">College</label>
+                  <select id="pm-college" value={form.college || ''} title={form.college || ''} autoComplete="off"
                     onChange={e => setForm({ ...form, college: e.target.value, department: '' })}>
                     <option value="">— Select your college —</option>
                     {form.college && !COLLEGES.includes(form.college) && (
@@ -288,8 +288,8 @@ const ProfileModal = ({ onClose, startTab = 'profile' }) => {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label>Department</label>
-                  <select value={form.department || ''} title={form.department || ''} autoComplete="off"
+                  <label htmlFor="pm-department">Department</label>
+                  <select id="pm-department" value={form.department || ''} title={form.department || ''} autoComplete="off"
                     disabled={!form.college}
                     onChange={e => setForm({ ...form, department: e.target.value })}>
                     <option value="">
@@ -305,8 +305,8 @@ const ProfileModal = ({ onClose, startTab = 'profile' }) => {
               )}
               {showContact && (
               <div className="form-group">
-                <label>Contact Number</label>
-                <input name="contact_number" value={form.contact_number || ''}
+                <label htmlFor="pm-contact-number">Contact Number</label>
+                <input id="pm-contact-number" name="contact_number" value={form.contact_number || ''}
                   placeholder="09XXXXXXXXX" inputMode="numeric" maxLength={11} autoComplete="off"
                   onChange={e => setForm({ ...form, contact_number: cleanPhone(e.target.value) })} />
               </div>

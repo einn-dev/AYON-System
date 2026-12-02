@@ -104,13 +104,13 @@ const EmailLogPage = () => {
           <div className="toolbar">
             <input className="search-input" placeholder="Search recipient or subject…"
               value={search} onChange={e => setSearch(e.target.value)} />
-            <select className="search-input" style={{ minWidth: 150 }}
+            <select className="search-input" aria-label="Filter by status" style={{ minWidth: 150 }}
               value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
               <option value="">All Statuses</option>
               <option value="sent">Sent</option>
               <option value="failed">Failed</option>
             </select>
-            <select className="search-input" style={{ minWidth: 150 }}
+            <select className="search-input" aria-label="Filter by type" style={{ minWidth: 150 }}
               value={type} onChange={e => { setType(e.target.value); setPage(1); }}>
               <option value="">All Types</option>
               <option value="verification">Verification</option>

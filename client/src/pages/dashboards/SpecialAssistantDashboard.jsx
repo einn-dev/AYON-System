@@ -98,13 +98,13 @@ const Overview = ({ proposals }) => {
                 <tr key={p.proposal_id}>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.78rem', color: '#718096' }}>{p.email}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#616e80' }}>{p.email}</div>
                   </td>
                   <td>{p.title}</td>
-                  <td style={{ fontSize: '0.82rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.82rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
-                  <td style={{ color: '#718096' }}>
+                  <td style={{ color: '#616e80' }}>
                     {p.submitted_at ? dateText(p.submitted_at) : '—'}
                   </td>
                   <td>
@@ -168,7 +168,7 @@ const Submissions = ({ proposals, onRefresh }) => {
             <input className="search-input"
               placeholder="Search by name or title…"
               value={search} onChange={e => setSearch(e.target.value)} />
-            <select className="search-input" style={{ minWidth: 160 }}
+            <select className="search-input" aria-label="Filter by status" style={{ minWidth: 160 }}
               value={filter} onChange={e => setFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               {STATUS_ORDER.map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
@@ -191,13 +191,13 @@ const Submissions = ({ proposals, onRefresh }) => {
           <tbody>
             {pager.rows.map((p, i) => (
               <tr key={p.proposal_id}>
-                <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                 <td>
                   <strong>{personName(p)}</strong>
-                  <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.college || '—'}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.college || '—'}</div>
                 </td>
                 <td style={{ maxWidth: 200 }}>{p.title}</td>
-                <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                   {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                 </td>
                 <td>
@@ -205,7 +205,7 @@ const Submissions = ({ proposals, onRefresh }) => {
                     {statusLabel(p.status)}
                   </span>
                 </td>
-                <td style={{ color: '#718096' }}>
+                <td style={{ color: '#616e80' }}>
                   {p.submitted_at ? dateText(p.submitted_at) : '—'}
                 </td>
                 <td>
@@ -376,10 +376,10 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
                 <tr key={p.proposal_id} data-pid={p.proposal_id}>
                   <td>
                     <strong>{personName(p)}</strong>
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.department || '—'}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.department || '—'}</div>
                   </td>
                   <td>{p.title}</td>
-                  <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                  <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
                   <AmountCell p={p} />
@@ -421,7 +421,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
               <div className="panel-body">
                 <ProposalTracker proposal={selected} />
                 <div style={{ marginBottom: 20 }}>
-                  <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>Title</p>
+                  <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 6px' }}>Title</p>
                   <p style={{ fontWeight: 600, color: '#1a3a5c', margin: 0, fontSize: '1.05rem', lineHeight: 1.5 }}>{selected.title}</p>
                 </div>
 
@@ -437,7 +437,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
                     { label: 'Date Submitted', value: selected.submitted_at ? dateText(selected.submitted_at) : '—' },
                   ].map(item => (
                     <div key={item.label}>
-                      <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 3px' }}>{item.label}</p>
+                      <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 3px' }}>{item.label}</p>
                       <p style={{ fontWeight: 600, color: '#1a3a5c', margin: 0, overflowWrap: 'anywhere' }}>{item.value}</p>
                     </div>
                   ))}
@@ -462,7 +462,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
                   <>
                 {/* Progress bar */}
                 <div style={{ marginBottom: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: '0.82rem', color: '#718096' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6, fontSize: '0.82rem', color: '#616e80' }}>
                     <span>Completeness</span>
                     <span>{pct}%</span>
                   </div>
@@ -507,12 +507,12 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
                 )}
 
                 <div className="form-group" style={{ marginTop: 16 }}>
-                  <label>Remarks</label>
-                  <textarea rows={3} value={remarks}
+                  <label htmlFor="sa-remarks">Remarks</label>
+                  <textarea id="sa-remarks" rows={3} value={remarks}
                     onChange={e => setRemarks(e.target.value)}
                     placeholder={`Add remarks for this ${wordFor(selected).p}…`}
                     style={{ resize: 'vertical' }} />
-                  <span style={{ fontSize: '0.78rem', color: '#8a7a7d' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#796b6d' }}>
                     If you return this {wordFor(selected).p}, these remarks are sent to the researcher as the reason.
                   </span>
                 </div>
@@ -531,7 +531,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
                     {saving ? 'Forwarding…' : <><FaPaperPlane className="ic" />Validate and Forward</>}
                   </button>
                   {(!allComplete || !signReady) && (
-                    <p style={{ fontSize: '0.75rem', color: '#718096', textAlign: 'center', margin: 0 }}>
+                    <p style={{ fontSize: '0.75rem', color: '#616e80', textAlign: 'center', margin: 0 }}>
                       {!allComplete ? (hasForm ? 'Complete the checklist' : 'Check all requirements') : 'Tick the box under your signature'} to enable forwarding.
                     </p>
                   )}
@@ -583,10 +583,10 @@ const Forwarded = ({ proposals }) => {
               <tr key={p.proposal_id}>
                 <td>
                   <strong>{personName(p)}</strong>
-                  <div style={{ fontSize: '0.75rem', color: '#718096' }}>{p.college || '—'}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.college || '—'}</div>
                 </td>
                 <td>{p.title}</td>
-                <td style={{ fontSize: '0.8rem', color: '#718096' }}>
+                <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                   {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                 </td>
                 <td>

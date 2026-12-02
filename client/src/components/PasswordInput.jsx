@@ -6,18 +6,20 @@ import React, { useState } from 'react';
  *
  * Usage:
  *   <PasswordInput
+ *     id="login-password"   (so its <label htmlFor> points to it)
  *     name="password"
  *     value={form.password}
  *     onChange={handleChange}
  *     placeholder="••••••••"
  *   />
  */
-const PasswordInput = ({ name, value, onChange, placeholder, autoComplete }) => {
+const PasswordInput = ({ id, name, value, onChange, placeholder, autoComplete }) => {
   const [visible, setVisible] = useState(false);
 
   return (
     <div style={{ position: 'relative', width: '100%' }}>
       <input
+        id={id}
         type={visible ? 'text' : 'password'}
         name={name}
         value={value}
@@ -57,7 +59,7 @@ const PasswordInput = ({ name, value, onChange, placeholder, autoComplete }) => 
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#8a7a7d',
+          color: '#796b6d',
         }}
       >
         {visible ? (

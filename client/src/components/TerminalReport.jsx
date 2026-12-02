@@ -175,7 +175,7 @@ const ReportCard = ({ proposal, report }) => {
           <aside className="gf-panel" role="dialog" aria-modal="true" aria-label="MSIRC Form No. 007">
             <div className="gf-panel-head">
               <div className="gf-panel-title"><b>MSIRC Form No. 007</b><small>{proposal.title}</small></div>
-              <button type="button" className="btn-close" onClick={() => setOpen(false)} aria-label="Close the form"><FaXmark /></button>
+              <button type="button" className="btn-close" onClick={() => setOpen(false)} aria-label="Close the form" data-dialog-close><FaXmark /></button>
             </div>
             <div className="gf-panel-body">
               <div className="of-wrap">
@@ -273,7 +273,7 @@ export const TerminalReportForm = ({ proposal, report, onClose, onDone }) => {
           <span className="tr-formno">MSIRC Form No. 007</span>
           <h3>{report ? 'Fix and Resubmit the Terminal Report' : 'Submit the Terminal Report'}</h3>
           <p className="tr-sub">{proposal.title}</p>
-          <button type="button" className="btn-close tr-x" onClick={onClose} aria-label="Close"><FaXmark /></button>
+          <button type="button" className="btn-close tr-x" onClick={onClose} aria-label="Close" data-dialog-close><FaXmark /></button>
         </div>
         {report?.status === 'returned' && report.return_reason && (
           <div className="rs-returned"><strong>Returned by the {report.returned_by_label || 'office'}</strong><p>{report.return_reason}</p></div>
@@ -301,7 +301,7 @@ export const TerminalReportForm = ({ proposal, report, onClose, onDone }) => {
         </div>
         <div className="form-group"><label htmlFor="tr-abs">Abstract <span className={`tr-count ${wc > ABSTRACT_MAX_WORDS ? 'bad' : ''}`}>{wc} / {ABSTRACT_MAX_WORDS} words</span></label>
           <textarea id="tr-abs" rows={6} value={f.abstract} onChange={set('abstract')} /></div>
-        <div className="form-group"><label htmlFor="tr-kw">Keywords <em style={{ fontWeight: 400, fontStyle: 'normal', color: '#8a7a7d' }}>(optional)</em></label>
+        <div className="form-group"><label htmlFor="tr-kw">Keywords <em style={{ fontWeight: 400, fontStyle: 'normal', color: '#796b6d' }}>(optional)</em></label>
           <input id="tr-kw" value={f.keywords} placeholder="e.g. water quality, early warning, Lake Lanao" onChange={set('keywords')} /></div>
 
         <div className="form-group">
@@ -495,9 +495,9 @@ export const MyTerminalReportsPage = ({ proposals = [], onRefresh }) => {
               const label = !r ? 'Submit' : r.status === 'returned' ? 'Fix and Resubmit' : 'View';
               return (
                 <tr key={p.proposal_id}>
-                  <td style={{ color: '#8a7a7d' }}>{pager.offset + i + 1}</td>
+                  <td style={{ color: '#796b6d' }}>{pager.offset + i + 1}</td>
                   <td style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{p.title}</td>
-                  <td style={{ color: '#718096', whiteSpace: 'nowrap' }}>{p.decided_at ? short(p.decided_at) : '—'}</td>
+                  <td style={{ color: '#616e80', whiteSpace: 'nowrap' }}>{p.decided_at ? short(p.decided_at) : '—'}</td>
                   <td>{reportBadge(r)}</td>
                   <td>
                     <button type="button" className={`btn btn-sm ${!r || r.status === 'returned' ? 'btn-primary' : 'btn-outline'}`}
@@ -532,7 +532,7 @@ export const MyTerminalReportsPage = ({ proposals = [], onRefresh }) => {
             <h3 style={{ overflowWrap: 'anywhere' }}>{opened.title}</h3>
             <TerminalReportBox proposal={opened} />
             <div className="modal-footer">
-              <button type="button" className="btn btn-outline" onClick={close}>Close</button>
+              <button type="button" className="btn btn-outline" onClick={close} data-dialog-close>Close</button>
             </div>
           </div>
         </div>
@@ -629,7 +629,7 @@ export const TerminalReportsPage = () => {
               <span className="tr-formno">Terminal Report · MSIRC Form No. 007</span>
               <h3>{sel.title}</h3>
               <p className="tr-sub">{personName(sel)} · {sel.college}</p>
-              <button type="button" className="btn-close tr-x" onClick={() => setSel(null)} aria-label="Close"><FaXmark /></button>
+              <button type="button" className="btn-close tr-x" onClick={() => setSel(null)} aria-label="Close" data-dialog-close><FaXmark /></button>
             </div>
             <ReportTracker report={sel} />
             <ReportCard proposal={sel} report={sel} />

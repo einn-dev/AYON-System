@@ -3,7 +3,7 @@
 /* ── round profile picture (photo or initials) ── */
 .avatar {
   border-radius: 50%;
-  background: #b09519;
+  background: #846f12;   /* darker gold, so the white initials are easy to read */
   color: #fff;
   font-weight: 700;
   display: flex; align-items: center; justify-content: center;
@@ -62,7 +62,7 @@
   border-bottom: 1px solid #f0e6e8;
 }
 .pm-head h2 { margin: 0; font-size: 1.15rem; color: #5e1420; }
-.pm-head p  { margin: 4px 0 0; font-size: 0.82rem; color: #8a7a7d; }
+.pm-head p  { margin: 4px 0 0; font-size: 0.82rem; color: #796b6d; }
 .pm-close {
   width: 34px; height: 34px; flex-shrink: 0;
   border: none; border-radius: 50%;
@@ -83,7 +83,7 @@
   display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
   background: none; border: none; border-bottom: 3px solid transparent;
   padding: 12px 12px 10px; margin-bottom: -1px; cursor: pointer;
-  font: inherit; font-size: 0.86rem; color: #8a7a7d;
+  font: inherit; font-size: 0.86rem; color: #796b6d;
 }
 .pm-tab:hover { color: #5e1420; }
 .pm-tab.on { color: #5e1420; font-weight: 600; border-bottom-color: #8d1b2d; }
@@ -116,7 +116,7 @@
 .pm-photo-name { margin: 0 0 10px; font-size: 1.05rem; font-weight: 700; color: #3d1a20; }
 .pm-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .pm-remove { color: #c53030; }
-.pm-photo-hint { margin: 8px 0 0; font-size: 0.76rem; color: #8a7a7d; }
+.pm-photo-hint { margin: 8px 0 0; font-size: 0.76rem; color: #796b6d; }
 
 .pm-sep { border: none; border-top: 1px solid #e8edf2; margin: 16px 0; }
 .pm-sub { font-weight: 600; color: #4a5568; font-size: 0.85rem; margin: 0 0 12px; }
@@ -136,4 +136,4 @@
 }
 
 /* College / Department of a college endorser: shown, not editable */
-.pp-locked-note { margin: -6px 0 14px; font-size: 0.8rem; color: #718096; }
+.pp-locked-note { margin: -6px 0 14px; font-size: 0.8rem; color: #616e80; }

@@ -4,6 +4,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute   from './components/ProtectedRoute';
 import PageTitle        from './components/PageTitle';
+import DialogFocus      from './components/DialogFocus';
 
 import LoginPage        from './pages/LoginPage';
 import RegisterPage     from './pages/RegisterPage';
@@ -37,6 +38,7 @@ function App() {
     <AuthProvider>
       <Router>
         <PageTitle />
+        <DialogFocus />
         <Suspense fallback={<div className="loading">Loading…</div>}>
         <Routes>
           {/* Public Routes */}

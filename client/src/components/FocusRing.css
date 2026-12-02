@@ -1,0 +1,18 @@
+/* ═══ AYON: one clear focus outline for keyboard users ═══
+   Shown only when moving with the keyboard (:focus-visible), never on a mouse click.
+   Loaded last (see styles.js) so it wins over the hover-style focus rules elsewhere.
+   Text boxes and text areas keep their own maroon border when focused. */
+
+:is(a, button, select, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"],
+    input[type="checkbox"], input[type="radio"], input[type="file"], input[type="range"]):focus-visible {
+  outline: 2px solid #8d1b2d !important;
+  outline-offset: 2px !important;
+}
+
+/* on the maroon sidebar and other dark panels the outline is white */
+:is(.sidebar, .as-overlay, .reg-brand) :is(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline-color: #fff !important;
+}
+
+/* a pop-up that receives focus when it opens does not need an outline around all of it */
+:is([role="dialog"], [role="alertdialog"])[tabindex="-1"]:focus-visible { outline: none !important; }

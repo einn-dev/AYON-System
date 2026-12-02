@@ -71,8 +71,8 @@ const ChangePasswordPage = () => {
           {error && <p className="auth-error" role="alert">{error}</p>}
 
           <div className="form-group">
-            <label>Temporary Password</label>
-            <PasswordInput
+            <label htmlFor="cpw-temporary-password">Temporary Password</label>
+            <PasswordInput id="cpw-temporary-password"
               name="current_password" value={current} autoComplete="current-password"
               placeholder="The one the Administrator gave you"
               onChange={(e) => { setCurrent(e.target.value); setError(''); }}
@@ -80,8 +80,8 @@ const ChangePasswordPage = () => {
           </div>
 
           <div className="form-group">
-            <label>New Password</label>
-            <PasswordInput
+            <label htmlFor="cpw-new-password">New Password</label>
+            <PasswordInput id="cpw-new-password"
               name="new_password" value={password} autoComplete="new-password"
               onChange={(e) => { setPassword(e.target.value); setError(''); }}
             />
@@ -89,8 +89,8 @@ const ChangePasswordPage = () => {
           </div>
 
           <div className="form-group">
-            <label>Confirm New Password</label>
-            <PasswordInput
+            <label htmlFor="cpw-confirm-new-password">Confirm New Password</label>
+            <PasswordInput id="cpw-confirm-new-password"
               name="confirm_password" value={confirm} autoComplete="new-password"
               onChange={(e) => { setConfirm(e.target.value); setError(''); }}
             />

@@ -331,11 +331,11 @@ const AllProposalsPage = () => {
           <div className="po-toolbar">
             <input className="search-input" placeholder="Search by name, title or college…"
               value={search} onChange={onFilter(setSearch)} />
-            <select className="search-input" style={{ minWidth: 140 }} value={status} onChange={onFilter(setStatus)}>
+            <select className="search-input" aria-label="Filter by status" style={{ minWidth: 140 }} value={status} onChange={onFilter(setStatus)}>
               <option value="all">All Statuses</option>
               {Object.entries(STATUS_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-            <select className="search-input" style={{ minWidth: 170 }} value={type} onChange={onFilter(setType)}>
+            <select className="search-input" aria-label="Filter by type" style={{ minWidth: 170 }} value={type} onChange={onFilter(setType)}>
               <option value="all">All Types</option>
               {typeChoices(proposals).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
@@ -398,7 +398,7 @@ const AllProposalsPage = () => {
                     </td>
                     <td>
                       {!isOpen(p)
-                        ? <span style={{ color: '#8a7a7d' }}>Finished</span>
+                        ? <span style={{ color: '#796b6d' }}>Finished</span>
                         : (p.with_role ? OFFICE_LABELS[p.with_role] : 'Researcher')}
                     </td>
                     <td>

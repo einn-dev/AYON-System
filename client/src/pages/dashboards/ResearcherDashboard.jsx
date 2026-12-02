@@ -190,13 +190,13 @@ const Overview = ({ proposals: all, user }) => {
                 <td>
                   <Link className="rd-title-link" to={`${KINDS[kindOf(p.proposal_type)].base}?open=${p.proposal_id}`}>{p.title}</Link>
                 </td>
-                <td style={{ color: '#718096' }}>{typeLabelOf(p)}</td>
+                <td style={{ color: '#616e80' }}>{typeLabelOf(p)}</td>
                 <td>
                   <span className={`badge ${statusBadge(p.status)}`}>
                     {statusText(p)}
                   </span>
                 </td>
-                <td style={{ color: '#718096' }}>{p.submitted_at ? shortDate(p.submitted_at) : '—'}</td>
+                <td style={{ color: '#616e80' }}>{p.submitted_at ? shortDate(p.submitted_at) : '—'}</td>
               </tr>
             ))}
             {proposals.length === 0 && (
@@ -249,7 +249,7 @@ const DeleteDraftModal = ({ proposal, onClose, onDone }) => {
         </p>
         {error && <div className="alert alert-error" role="alert" style={{ marginTop: 12 }}>{error}</div>}
         <div className="modal-footer">
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" className="btn btn-outline" onClick={onClose} disabled={saving} data-dialog-close>Cancel</button>
           <button type="button" className="btn btn-danger" onClick={go} disabled={saving}>
             {saving ? 'Deleting…' : 'Yes, Delete It'}
           </button>
@@ -426,19 +426,19 @@ const MyProposals = ({ proposals: everything, onRefresh, kind = 'research' }) =>
           <tbody>
             {pager.rows.map((p, i) => (
               <tr key={p.proposal_id} data-pid={p.proposal_id}>
-                <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                 <td>
                   <strong><TitleOf p={p} /></strong>
                   {p.spotlight_title && (
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>For Research Spotlight: {p.spotlight_title}</div>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>For Research Spotlight: {p.spotlight_title}</div>
                   )}
                   {Number(p.revision_count) > 0 && (
-                    <div style={{ fontSize: '0.75rem', color: '#718096' }}>
+                    <div style={{ fontSize: '0.75rem', color: '#616e80' }}>
                       Revision {Number(p.revision_count) + 1}
                     </div>
                   )}
                 </td>
-                <td style={{ color: '#718096', fontSize: '0.82rem' }}>
+                <td style={{ color: '#616e80', fontSize: '0.82rem' }}>
                   {PROPOSAL_TYPES.find(t => t.value === p.proposal_type)?.label || p.proposal_type}
                   {GRANT_FORMS[p.form_no] && FORMS_OF_TYPE[p.proposal_type]?.length > 1 && <div style={{ fontSize: '0.74rem' }}>Form {p.form_no}: {GRANT_FORMS[p.form_no].short}</div>}
                 </td>
@@ -447,10 +447,10 @@ const MyProposals = ({ proposals: everything, onRefresh, kind = 'research' }) =>
                     {statusText(p)}
                   </span>
                   {where(p) && (
-                    <div style={{ fontSize: '0.72rem', color: '#718096', marginTop: 3 }}>{where(p)}</div>
+                    <div style={{ fontSize: '0.72rem', color: '#616e80', marginTop: 3 }}>{where(p)}</div>
                   )}
                 </td>
-                <td style={{ color: '#718096' }}>
+                <td style={{ color: '#616e80' }}>
                   {p.status === 'draft'
                     ? <>{shortDate(p.created_at)}<div style={{ fontSize: '0.72rem' }}>created</div></>
                     : shortDate(p.submitted_at)}
@@ -488,8 +488,9 @@ const MyProposals = ({ proposals: everything, onRefresh, kind = 'research' }) =>
       {/* Proposal Detail Modal */}
       {selected && (
         <div className="modal-overlay" onClick={() => setSelected(null)}>
-          <div className="modal" style={{ maxWidth: 680 }} onClick={e => e.stopPropagation()}>
-            <h3><TitleOf p={selected} /></h3>
+          <div className="modal" style={{ maxWidth: 680 }} onClick={e => e.stopPropagation()}
+            role="dialog" aria-modal="true" aria-labelledby="rd-view-title">
+            <h3 id="rd-view-title"><TitleOf p={selected} /></h3>
             <ProposalTracker proposal={selected} showReturn={false} />
             {selected.status === 'rejected' && (
               <div className="rs-returned">
@@ -518,7 +519,7 @@ const MyProposals = ({ proposals: everything, onRefresh, kind = 'research' }) =>
             )}
             {selected.description && (
               <div style={{ marginBottom: 16 }}>
-                <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Abstract</p>
+                <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 4px' }}>Abstract</p>
                 <p style={{ color: '#2d3748', lineHeight: 1.6, margin: 0, fontSize: '0.9rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{selected.description}</p>
               </div>
             )}
@@ -539,14 +540,14 @@ const MyProposals = ({ proposals: everything, onRefresh, kind = 'research' }) =>
                   : []),
               ].map(item => (
                 <div key={item.label}>
-                  <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 2px' }}>{item.label}</p>
+                  <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 2px' }}>{item.label}</p>
                   <p style={{ fontWeight: 600, color: '#1a3a5c', margin: 0 }}>{item.value}</p>
                 </div>
               ))}
             </div>
             <ProposalSignatures proposal={selected} />
             <div className="modal-footer">
-              <button className="btn btn-outline" onClick={() => setSelected(null)}>Close</button>
+              <button className="btn btn-outline" onClick={() => setSelected(null)} data-dialog-close>Close</button>
               {selected.status === 'returned' && (
                 <button className="btn btn-primary"
                   onClick={() => { setEditing(selected); setSelected(null); }}>
@@ -870,7 +871,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
               <div style={{
                 width: 30, height: 30, borderRadius: '50%',
                 background: step > i + 1 ? '#276749' : step === i + 1 ? '#1a3a5c' : '#e8edf2',
-                color: step >= i + 1 ? '#fff' : '#a0aec0',
+                color: step >= i + 1 ? '#fff' : '#646d78',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 fontWeight: 700, fontSize: '0.82rem', flexShrink: 0,
                 transition: 'background 0.2s'
@@ -879,7 +880,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
               </div>
               <span style={{
                 fontSize: '0.82rem', fontWeight: step === i + 1 ? 600 : 400,
-                color: step === i + 1 ? '#1a3a5c' : '#a0aec0'
+                color: step === i + 1 ? '#1a3a5c' : '#646d78'
               }}>{s}</span>
             </div>
             {i < STEPS.length - 1 && (
@@ -924,7 +925,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
                           opacity: locked ? 0.65 : 1,
                         }}>
                         <p style={{ fontWeight: 700, color: locked ? '#5f5357' : '#7a1626', margin: '0 0 6px', fontSize: '1.08rem', lineHeight: 1.3 }}>{typeText(t)}</p>
-                        <p style={{ color: '#718096', margin: 0, fontSize: '0.78rem', lineHeight: 1.4 }}>{TYPE_NOTE[t]}</p>
+                        <p style={{ color: '#616e80', margin: 0, fontSize: '0.78rem', lineHeight: 1.4 }}>{TYPE_NOTE[t]}</p>
                         {locked && <p style={{ color: '#9b2c2c', margin: '6px 0 0', fontSize: '0.76rem', fontWeight: 600 }}>No approved Research Spotlight yet</p>}
                       </div>
                     );
@@ -947,7 +948,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
                           Terminal Report
                         </p>
                         <p style={{ color: '#6b5e61', margin: '2px 0 6px', fontSize: '0.8rem', fontWeight: 600 }}>(Internally Funded Research)</p>
-                        <p style={{ color: '#718096', margin: 0, fontSize: '0.78rem', lineHeight: 1.4 }}>
+                        <p style={{ color: '#616e80', margin: 0, fontSize: '0.78rem', lineHeight: 1.4 }}>
                           The final report (Form 007) of an approved Internally Funded Research, submitted when the project ends.
                         </p>
                         {locked && <p style={{ color: '#9b2c2c', margin: '6px 0 0', fontSize: '0.76rem', fontWeight: 600 }}>No approved Internally Funded Research yet</p>}
@@ -1069,7 +1070,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
             {step === 3 && (
               <>
                 <p style={{ fontWeight: 600, color: '#1a3a5c', margin: '0 0 4px' }}>Documents</p>
-                <p style={{ fontSize: '0.84rem', color: '#718096', margin: '0 0 12px' }}>
+                <p style={{ fontSize: '0.84rem', color: '#616e80', margin: '0 0 12px' }}>
                   {gform ? 'Attach each document the form asks for. Those marked * are required to submit.' : K.docsHint}
                 </p>
                 {gform ? (
@@ -1090,7 +1091,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
                     { label: 'Documents',      value: willHave.length ? willHave.join(', ') : 'No documents attached' },
                   ].map(item => (
                     <div key={item.label} style={{ display: 'flex', gap: 12, marginBottom: 6, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: '0.8rem', color: '#718096', minWidth: 110 }}>{item.label}:</span>
+                      <span style={{ fontSize: '0.8rem', color: '#616e80', minWidth: 110 }}>{item.label}:</span>
                       <span style={{ fontSize: '0.87rem', color: '#2d3748', fontWeight: 500, overflowWrap: 'anywhere', minWidth: 0, flex: 1 }}>{item.value}</span>
                     </div>
                   ))}
@@ -1100,7 +1101,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
                 {signsForm && (
                   <div className="sp-sign" style={{ marginBottom: 20 }}>
                     <p style={{ fontWeight: 600, color: '#1a3a5c', margin: '0 0 4px' }}>(15) Submitted by</p>
-                    <p style={{ fontSize: '0.84rem', color: '#718096', margin: '0 0 10px' }}>
+                    <p style={{ fontSize: '0.84rem', color: '#616e80', margin: '0 0 10px' }}>
                       Your signature is placed on the form as the Project Leader when you submit.
                     </p>
                     <SignConfirm id="sp-sign" verb="submit" noun="proposal" roleLabel="Project Leader"
@@ -1180,7 +1181,7 @@ const MyRepositoryItems = ({ onChanged }) => {
     <div className="panel">
       <div className="panel-header">
         <h2>My Research in the Repository</h2>
-        <small style={{ color: '#8a7a7d' }}>Only you and the Administrator can make it public or private.</small>
+        <small style={{ color: '#796b6d' }}>Only you and the Administrator can make it public or private.</small>
       </div>
       <MessageToast message={message} onClose={() => setMessage(null)} />
       {failed && (
@@ -1200,16 +1201,16 @@ const MyRepositoryItems = ({ onChanged }) => {
               return (
                 <tr key={r.repo_id}>
                   <td style={{ fontWeight: 600, overflowWrap: 'anywhere' }}>{r.title}</td>
-                  <td style={{ color: '#718096', fontSize: '0.82rem' }}>{repoTypeLabel(r)}</td>
+                  <td style={{ color: '#616e80', fontSize: '0.82rem' }}>{repoTypeLabel(r)}</td>
                   <td>
                     <span className={`badge ${r.access_type === 'public' ? 'badge-green' : 'badge-amber'}`}>
                       {r.access_type === 'public' ? 'Public' : 'Private'}
                     </span>
                   </td>
-                  <td style={{ color: '#718096', whiteSpace: 'nowrap' }}>{r.store_date ? dateText(r.store_date) : '—'}</td>
+                  <td style={{ color: '#616e80', whiteSpace: 'nowrap' }}>{r.store_date ? dateText(r.store_date) : '—'}</td>
                   <td>
                     {external ? (
-                      <span style={{ color: '#8a7a7d', fontSize: '0.8rem' }}>Always private</span>
+                      <span style={{ color: '#796b6d', fontSize: '0.8rem' }}>Always private</span>
                     ) : (
                       <button type="button" className={`btn btn-sm ${r.access_type === 'public' ? 'btn-outline' : 'btn-primary'}`}
                         onClick={() => setAsking(r)}>
@@ -1224,7 +1225,7 @@ const MyRepositoryItems = ({ onChanged }) => {
         </table>
       )}
       {items && items.length > 0 && pager.bar}
-      <div className="am-legend" style={{ padding: '10px 20px', borderTop: '1px solid #efe5e6', fontSize: '0.8rem', color: '#8a7a7d' }}>
+      <div className="am-legend" style={{ padding: '10px 20px', borderTop: '1px solid #efe5e6', fontSize: '0.8rem', color: '#796b6d' }}>
         Public: anyone who opens the Research Repository can find and open it. Private: only you, your college offices and MSIRC can see it.
       </div>
 
@@ -1240,7 +1241,7 @@ const MyRepositoryItems = ({ onChanged }) => {
                 : 'Anyone who opens the Research Repository will be able to find it and open its file. You can make it private again at any time.'}
             </p>
             <div className="modal-footer">
-              <button type="button" className="btn btn-outline" onClick={() => setAsking(null)} disabled={saving}>Cancel</button>
+              <button type="button" className="btn btn-outline" onClick={() => setAsking(null)} disabled={saving} data-dialog-close>Cancel</button>
               <button type="button" className="btn btn-primary" onClick={change} disabled={saving}>
                 {saving ? 'Saving…' : `Make ${asking.access_type === 'public' ? 'Private' : 'Public'}`}
               </button>
@@ -1323,7 +1324,7 @@ const Repository = () => {
                   <td>
                     {r.file_path ? (
                       <FileButtons path={r.file_path} label={r.title} />
-                    ) : <span style={{ color: '#a0aec0', fontSize: '0.82rem' }}>No file</span>}
+                    ) : <span style={{ color: '#646d78', fontSize: '0.82rem' }}>No file</span>}
                   </td>
                 </tr>
               ))}

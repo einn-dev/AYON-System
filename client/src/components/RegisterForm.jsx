@@ -183,39 +183,39 @@ const RegisterForm = () => {
           autoComplete="off"
         >
           <div className="form-group reg-third">
-            <label>First Name <span className="req">*</span></label>
-            <input name="first_name" value={form.first_name} maxLength={50}
+            <label htmlFor="reg-first-name">First Name <span className="req">*</span></label>
+            <input id="reg-first-name" name="first_name" value={form.first_name} maxLength={50}
               onChange={handleChange} placeholder="Juan" autoComplete="off" />
           </div>
 
           <div className="form-group reg-third">
-            <label>Middle Name <span className="req">*</span></label>
-            <input name="middle_name" value={form.middle_name} maxLength={50}
+            <label htmlFor="reg-middle-name">Middle Name <span className="req">*</span></label>
+            <input id="reg-middle-name" name="middle_name" value={form.middle_name} maxLength={50}
               onChange={handleChange} placeholder="Santos" autoComplete="off" />
           </div>
 
           <div className="form-group reg-third">
-            <label>Last Name <span className="req">*</span></label>
-            <input name="last_name" value={form.last_name}
+            <label htmlFor="reg-last-name">Last Name <span className="req">*</span></label>
+            <input id="reg-last-name" name="last_name" value={form.last_name}
               onChange={handleChange} placeholder="Dela Cruz" autoComplete="off" />
           </div>
 
           <div className="form-group reg-half">
-            <label>Email Address <span className="req">*</span></label>
-            <input type="text" name="email" value={form.email}
+            <label htmlFor="reg-email-address">Email Address <span className="req">*</span></label>
+            <input id="reg-email-address" type="text" name="email" value={form.email}
               onChange={handleChange} placeholder="you@s.msumain.edu.ph" autoComplete="off" />
           </div>
 
           <div className="form-group reg-half">
-            <label>Contact Number</label>
-            <input name="contact_number" value={form.contact_number}
+            <label htmlFor="reg-contact-number">Contact Number</label>
+            <input id="reg-contact-number" name="contact_number" value={form.contact_number}
               onChange={handleChange} placeholder="09XXXXXXXXX" autoComplete="off"
               inputMode="numeric" maxLength={11} />
           </div>
 
           <div className="form-group reg-half reg-wide-sm">
-            <label>College <span className="req">*</span></label>
-            <select name="college" value={form.college} title={form.college}
+            <label htmlFor="reg-college">College <span className="req">*</span></label>
+            <select id="reg-college" name="college" value={form.college} title={form.college}
               onChange={handleChange} autoComplete="off">
               <option value="">— Select your college —</option>
               {COLLEGES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -223,8 +223,8 @@ const RegisterForm = () => {
           </div>
 
           <div className="form-group reg-half reg-wide-sm">
-            <label>Department <span className="req">*</span></label>
-            <select name="department" value={form.department} title={form.department}
+            <label htmlFor="reg-department">Department <span className="req">*</span></label>
+            <select id="reg-department" name="department" value={form.department} title={form.department}
               onChange={handleChange} autoComplete="off" disabled={!form.college}>
               <option value="">
                 {form.college ? '— Select your department —' : '— Select a college first —'}
@@ -234,15 +234,15 @@ const RegisterForm = () => {
           </div>
 
           <div className="form-group reg-third">
-            <label>Password <span className="req">*</span></label>
-            <PasswordInput name="password" value={form.password}
+            <label htmlFor="reg-password">Password <span className="req">*</span></label>
+            <PasswordInput id="reg-password" name="password" value={form.password}
               onChange={handleChange} placeholder="Min. 8 characters"
               autoComplete="new-password" />
           </div>
 
           <div className="form-group reg-third">
-            <label>Confirm Password <span className="req">*</span></label>
-            <PasswordInput name="confirm_password" value={form.confirm_password}
+            <label htmlFor="reg-confirm-password">Confirm Password <span className="req">*</span></label>
+            <PasswordInput id="reg-confirm-password" name="confirm_password" value={form.confirm_password}
               onChange={handleChange} placeholder="Repeat password"
               autoComplete="new-password" />
           </div>

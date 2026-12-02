@@ -68,7 +68,7 @@ const NotificationsPage = () => {
       <div className="panel">
         <div className="panel-header">
           <div className="toolbar">
-            <select className="search-input" style={{ minWidth: 160 }}
+            <select className="search-input" aria-label="Filter notifications" style={{ minWidth: 160 }}
               value={filter} onChange={e => setFilter(e.target.value)}>
               <option value="all">All Notifications</option>
               <option value="unread">Unread Only</option>
@@ -125,11 +125,11 @@ const NotificationsPage = () => {
                   margin: '0 0 3px', fontSize: '0.9rem' }}>
                   {n.title}
                 </p>
-                <p style={{ color: '#718096', margin: '0 0 4px',
+                <p style={{ color: '#616e80', margin: '0 0 4px',
                   fontSize: '0.85rem', lineHeight: 1.5 }}>
                   {n.message}
                 </p>
-                <p style={{ color: '#a0aec0', margin: 0, fontSize: '0.75rem' }} title={fullTime(n.date_sent)}>
+                <p style={{ color: '#646d78', margin: 0, fontSize: '0.75rem' }} title={fullTime(n.date_sent)}>
                   {timeAgo(n.date_sent)}{timeAgo(n.date_sent) !== fullTime(n.date_sent) ? ` · ${fullTime(n.date_sent)}` : ''}
                 </p>
               </div>

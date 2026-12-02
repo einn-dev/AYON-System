@@ -70,12 +70,12 @@ export const ExternalDetails = ({ item, onClose }) => {
         <h3 style={{ marginBottom: 6 }}>{item.title}</h3>
         <p style={{ margin: '0 0 14px', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <span className="badge badge-blue">Externally Funded</span><PrivateBadge />
-          <small style={{ color: '#718096' }}>Stored in the Research Repository. Only the researcher, their college and the MSIRC offices can see it.</small>
+          <small style={{ color: '#616e80' }}>Stored in the Research Repository. Only the researcher, their college and the MSIRC offices can see it.</small>
         </p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px 24px', marginBottom: 16 }}>
           {rows.map((r) => (
             <div key={r.label}>
-              <p style={{ fontSize: '0.72rem', color: '#718096', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 2px' }}>{r.label}</p>
+              <p style={{ fontSize: '0.72rem', color: '#616e80', textTransform: 'uppercase', letterSpacing: '0.5px', margin: '0 0 2px' }}>{r.label}</p>
               <p style={{ fontWeight: 600, color: '#1a3a5c', margin: 0, overflowWrap: 'anywhere' }}>{r.value}</p>
             </div>
           ))}
@@ -106,7 +106,7 @@ export const ExternalDetails = ({ item, onClose }) => {
         )}
         <div className="modal-actions" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           <FileButtons path={item.file_path} label="the research document" small={false} />
-          <button type="button" className="btn btn-primary" onClick={onClose}>Close</button>
+          <button type="button" className="btn btn-primary" onClick={onClose} data-dialog-close>Close</button>
         </div>
       </div>
     </div>
@@ -177,9 +177,9 @@ export const CollegeExternalPage = () => {
                     <td><strong>{x.title}</strong></td>
                     <td>{personName(x) || '—'}</td>
                     <td style={{ color: '#4a5568' }}>{x.department || '—'}</td>
-                    <td style={{ color: '#718096' }}>{x.external_agency || '—'}</td>
+                    <td style={{ color: '#616e80' }}>{x.external_agency || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{peso(x.funding_amount)}</td>
-                    <td style={{ color: '#718096', minWidth: 110 }}>{period(x.start_date, x.end_date)}</td>
+                    <td style={{ color: '#616e80', minWidth: 110 }}>{period(x.start_date, x.end_date)}</td>
                     <td><button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(x)}>View</button></td>
                   </tr>
                 ))}
@@ -306,11 +306,11 @@ export const OfficeExternalPage = () => {
                   <tr key={x.external_id}>
                     <td><strong>{x.title}</strong></td>
                     <td>{x.project_leader || personName(x) || '—'}</td>
-                    <td style={{ color: '#4a5568' }}>{x.college || '—'}{x.department && <small style={{ display: 'block', color: '#8a7a7d' }}>{x.department}</small>}</td>
-                    <td style={{ color: '#718096' }}>{x.external_agency || '—'}</td>
+                    <td style={{ color: '#4a5568' }}>{x.college || '—'}{x.department && <small style={{ display: 'block', color: '#796b6d' }}>{x.department}</small>}</td>
+                    <td style={{ color: '#616e80' }}>{x.external_agency || '—'}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{peso(x.funding_amount)}</td>
                     <td><SdgChips value={x.sdgs} small /></td>
-                    <td style={{ color: '#718096', minWidth: 110 }}>{period(x.start_date, x.end_date)}</td>
+                    <td style={{ color: '#616e80', minWidth: 110 }}>{period(x.start_date, x.end_date)}</td>
                     <td><button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(x)}>View</button></td>
                   </tr>
                 ))}

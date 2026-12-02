@@ -69,50 +69,50 @@ const AddUserModal = ({ onClose, onCreated, notify }) => {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
-        <h3>Add New User</h3>
+      <div className="modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="au-add-title">
+        <h3 id="au-add-title">Add New User</h3>
         <form onSubmit={submit}>
           <MessageToast message={err ? { type: 'error', msg: err } : null} onClose={() => setErr('')} />
           <div className="form-row row-3">
             <div className="form-group">
-              <label>First Name</label>
-              <input required value={form.first_name}
+              <label htmlFor="au-add-first-name">First Name</label>
+              <input id="au-add-first-name" required value={form.first_name}
                 onChange={e => setForm({ ...form, first_name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Middle Name</label>
-              <input value={form.middle_name} maxLength={50} placeholder="Optional"
+              <label htmlFor="au-add-middle-name">Middle Name</label>
+              <input id="au-add-middle-name" value={form.middle_name} maxLength={50} placeholder="Optional"
                 onChange={e => setForm({ ...form, middle_name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Last Name</label>
-              <input required value={form.last_name}
+              <label htmlFor="au-add-last-name">Last Name</label>
+              <input id="au-add-last-name" required value={form.last_name}
                 onChange={e => setForm({ ...form, last_name: e.target.value })} />
             </div>
           </div>
           <div className="form-group">
-            <label>Email</label>
-            <input type="text" required value={form.email}
+            <label htmlFor="au-add-email">Email</label>
+            <input id="au-add-email" type="text" required value={form.email}
               onChange={e => setForm({ ...form, email: e.target.value })} />
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Password</label>
-              <input type="password" required value={form.password} autoComplete="new-password"
+              <label htmlFor="au-add-password">Password</label>
+              <input id="au-add-password" type="password" required value={form.password} autoComplete="new-password"
                 placeholder="8+ characters, 1 uppercase, 1 number"
                 onChange={e => setForm({ ...form, password: e.target.value })} />
               <PasswordStrength value={form.password} />
             </div>
             <div className="form-group">
-              <label>Role</label>
-              <select value={form.role} onChange={e => handleRoleChange(e.target.value)}>
+              <label htmlFor="au-add-role">Role</label>
+              <select id="au-add-role" value={form.role} onChange={e => handleRoleChange(e.target.value)}>
                 {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
               </select>
             </div>
           </div>
           <div className="form-group">
-            <label>College{needsCollege && <span className="req"> *</span>}</label>
-            <select required={needsCollege} disabled={!needsCollege}
+            <label htmlFor="au-add-college">College{needsCollege && <span className="req"> *</span>}</label>
+            <select id="au-add-college" required={needsCollege} disabled={!needsCollege}
               value={form.college} title={form.college}
               style={needsCollege ? undefined : LOCKED_STYLE}
               onChange={e => handleCollegeChange(e.target.value)}>
@@ -123,8 +123,8 @@ const AddUserModal = ({ onClose, onCreated, notify }) => {
             </select>
           </div>
           <div className="form-group">
-            <label>Department{needsDepartment && <span className="req"> *</span>}</label>
-            <select required={needsDepartment} disabled={!needsDepartment || !form.college}
+            <label htmlFor="au-add-department">Department{needsDepartment && <span className="req"> *</span>}</label>
+            <select id="au-add-department" required={needsDepartment} disabled={!needsDepartment || !form.college}
               value={form.department} title={form.department}
               style={(!needsDepartment || !form.college) ? LOCKED_STYLE : undefined}
               onChange={e => setForm({ ...form, department: e.target.value })}>
@@ -137,7 +137,7 @@ const AddUserModal = ({ onClose, onCreated, notify }) => {
             </select>
           </div>
           <div className="modal-footer">
-            <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+            <button type="button" className="btn btn-outline" onClick={onClose} data-dialog-close>Cancel</button>
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? 'Creating…' : 'Create User'}
             </button>
@@ -157,7 +157,7 @@ const LastEndorserWarning = ({ warn, saving, yesLabel, onYes, onCancel }) => (
       <button type="button" className="btn btn-danger btn-sm" disabled={saving} onClick={onYes}>
         {saving ? 'Saving…' : yesLabel}
       </button>
-      <button type="button" className="btn btn-outline btn-sm" onClick={onCancel}>Cancel</button>
+      <button type="button" className="btn btn-outline btn-sm" onClick={onCancel} data-dialog-close>Cancel</button>
     </div>
   </div>
 );
@@ -188,15 +188,15 @@ const DeactivateModal = ({ user, onClose, onDone, notify }) => {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
-        <h3>Deactivate {personName(user)}?</h3>
+      <div className="modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="au-off-title">
+        <h3 id="au-off-title">Deactivate {personName(user)}?</h3>
         <p className="am-modal-sub" style={{ margin: '-8px 0 16px' }}>
           They will no longer be able to sign in. You can activate the account again at any time.
         </p>
         {err && <div className="alert alert-error">{err}</div>}
         <div className="form-group">
-          <label>Reason (optional — saved in the Audit Log)</label>
-          <input value={reason} maxLength={200} placeholder="e.g. Left the university"
+          <label htmlFor="au-off-reason">Reason (optional — saved in the Audit Log)</label>
+          <input id="au-off-reason" value={reason} maxLength={200} placeholder="e.g. Left the university"
             onChange={e => setReason(e.target.value)} />
         </div>
         {lastWarn ? (
@@ -204,7 +204,7 @@ const DeactivateModal = ({ user, onClose, onDone, notify }) => {
             onYes={() => confirm(true)} onCancel={onClose} />
         ) : (
           <div className="modal-footer">
-            <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
+            <button type="button" className="btn btn-outline" onClick={onClose} data-dialog-close>Cancel</button>
             <button type="button" className="btn btn-danger" disabled={saving} onClick={() => confirm()}>
               {saving ? 'Deactivating…' : 'Deactivate'}
             </button>
@@ -363,8 +363,8 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal am-wide" onClick={e => e.stopPropagation()}>
-        <h3>Edit User</h3>
+      <div className="modal am-wide" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="au-edit-title">
+        <h3 id="au-edit-title">Edit User</h3>
         <p className="am-modal-sub">
           {status === 'pending' ? 'Email not verified yet' : 'Email verified'}
           {status === 'deactivated' ? ' · Account deactivated' : ''}
@@ -387,40 +387,40 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
         <form onSubmit={save}>
           <div className="form-row row-3">
             <div className="form-group">
-              <label>First Name</label>
-              <input required value={form.first_name} maxLength={50}
+              <label htmlFor="au-edit-first-name">First Name</label>
+              <input id="au-edit-first-name" required value={form.first_name} maxLength={50}
                 onChange={e => setForm({ ...form, first_name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Middle Name</label>
-              <input value={form.middle_name} maxLength={50}
+              <label htmlFor="au-edit-middle-name">Middle Name</label>
+              <input id="au-edit-middle-name" value={form.middle_name} maxLength={50}
                 onChange={e => setForm({ ...form, middle_name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Last Name</label>
-              <input required value={form.last_name} maxLength={50}
+              <label htmlFor="au-edit-last-name">Last Name</label>
+              <input id="au-edit-last-name" required value={form.last_name} maxLength={50}
                 onChange={e => setForm({ ...form, last_name: e.target.value })} />
             </div>
           </div>
 
           <div className="form-group">
-            <label>Email</label>
-            <input type="text" required value={form.email}
+            <label htmlFor="au-edit-email">Email</label>
+            <input id="au-edit-email" type="text" required value={form.email}
               onChange={e => setForm({ ...form, email: e.target.value })} />
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label>Role</label>
-              <select value={form.role} disabled={locked}
+              <label htmlFor="au-edit-role">Role</label>
+              <select id="au-edit-role" value={form.role} disabled={locked}
                 style={locked ? LOCKED_STYLE : undefined}
                 onChange={e => handleRoleChange(e.target.value)}>
                 {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
               </select>
             </div>
             <div className="form-group">
-              <label>Status</label>
-              <select value={form.active} disabled={locked}
+              <label htmlFor="au-edit-status">Status</label>
+              <select id="au-edit-status" value={form.active} disabled={locked}
                 style={locked ? LOCKED_STYLE : undefined}
                 onChange={e => setForm({ ...form, active: e.target.value })}>
                 <option value="active">Active</option>
@@ -431,15 +431,15 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
 
           {statusChanged && !nowActive && (
             <div className="form-group">
-              <label>Reason (optional — saved in the Audit Log)</label>
-              <input value={form.reason} maxLength={200} placeholder="e.g. Left the university"
+              <label htmlFor="au-edit-reason">Reason (optional — saved in the Audit Log)</label>
+              <input id="au-edit-reason" value={form.reason} maxLength={200} placeholder="e.g. Left the university"
                 onChange={e => setForm({ ...form, reason: e.target.value })} />
             </div>
           )}
 
           <div className="form-group">
-            <label>College{needsCollege && <span className="req"> *</span>}</label>
-            <select disabled={!needsCollege}
+            <label htmlFor="au-edit-college">College{needsCollege && <span className="req"> *</span>}</label>
+            <select id="au-edit-college" disabled={!needsCollege}
               value={form.college} title={form.college}
               style={needsCollege ? undefined : LOCKED_STYLE}
               onChange={e => handleCollegeChange(e.target.value)}>
@@ -453,8 +453,8 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
             </select>
           </div>
           <div className="form-group">
-            <label>Department{needsDepartment && <span className="req"> *</span>}</label>
-            <select disabled={!needsDepartment || !form.college}
+            <label htmlFor="au-edit-department">Department{needsDepartment && <span className="req"> *</span>}</label>
+            <select id="au-edit-department" disabled={!needsDepartment || !form.college}
               value={form.department} title={form.department}
               style={(!needsDepartment || !form.college) ? LOCKED_STYLE : undefined}
               onChange={e => setForm({ ...form, department: e.target.value })}>
@@ -479,7 +479,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
                 <button type="button" className="btn btn-primary btn-sm" disabled={saving}
                   onClick={() => save(null, true)}>{saving ? 'Saving…' : 'Yes, save'}</button>
                 <button type="button" className="btn btn-outline btn-sm"
-                  onClick={() => setMoveWarn(null)}>Cancel</button>
+                  onClick={() => setMoveWarn(null)} data-dialog-close>Cancel</button>
               </div>
             </div>
           )}
@@ -515,7 +515,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
                   <button type="button" className="btn btn-primary btn-sm"
                     disabled={!!busy} onClick={resetPassword}>Yes, reset it</button>
                   <button type="button" className="btn btn-outline btn-sm"
-                    onClick={() => setConfirmReset(false)}>Cancel</button>
+                    onClick={() => setConfirmReset(false)} data-dialog-close>Cancel</button>
                 </div>
               </div>
             )}
@@ -535,7 +535,7 @@ const EditUserModal = ({ user, isSelf, isLastAdmin, onClose, onChanged, notify }
           </div>
 
           <div className="modal-footer">
-            <button type="button" className="btn btn-outline" onClick={onClose}>
+            <button type="button" className="btn btn-outline" onClick={onClose} data-dialog-close>
               {tempPw ? 'Close' : 'Cancel'}
             </button>
             <button type="submit" className="btn btn-primary" disabled={saving || !dirty}>
@@ -642,12 +642,12 @@ const AdminUsersPage = ({ users, currentUserId, onRefresh }) => {
           <div className="toolbar">
             <input className="search-input" placeholder="Search by name or email…"
               value={search} onChange={e => setSearch(e.target.value)} />
-            <select className="search-input" style={{ minWidth: 170 }}
+            <select className="search-input" aria-label="Filter by role" style={{ minWidth: 170 }}
               value={roleFilter} onChange={e => setRoleFilter(e.target.value)}>
               <option value="all">All Roles</option>
               {ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
             </select>
-            <select className="search-input" style={{ minWidth: 170 }}
+            <select className="search-input" aria-label="Filter by status" style={{ minWidth: 170 }}
               value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -686,12 +686,12 @@ const AdminUsersPage = ({ users, currentUserId, onRefresh }) => {
 
                 return (
                   <tr key={u.user_id}>
-                    <td style={{ color: '#a0aec0' }}>{pager.offset + i + 1}</td>
+                    <td style={{ color: '#646d78' }}>{pager.offset + i + 1}</td>
                     <td>
                       <strong>{fullLegalName(u)}</strong>
                       {self && <span className="am-you">YOU</span>}
                     </td>
-                    <td style={{ color: '#718096' }}>{u.email}</td>
+                    <td style={{ color: '#616e80' }}>{u.email}</td>
                     <td>{u.department || '—'}</td>
                     <td>{u.college || '—'}</td>
                     <td>

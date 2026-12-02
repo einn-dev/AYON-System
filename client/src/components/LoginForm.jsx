@@ -136,8 +136,8 @@ const LoginForm = () => {
           autoComplete="off"
         >
           <div className="form-group">
-            <label>Email Address</label>
-            <input
+            <label htmlFor="login-email-address">Email Address</label>
+            <input id="login-email-address"
               type="text"
               name="email"
               value={form.email}
@@ -148,8 +148,8 @@ const LoginForm = () => {
           </div>
 
           <div className="form-group">
-            <label>Password</label>
-            <PasswordInput
+            <label htmlFor="login-password">Password</label>
+            <PasswordInput id="login-password"
               name="password"
               value={form.password}
               onChange={handleChange}

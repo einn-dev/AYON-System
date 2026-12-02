@@ -35,3 +35,4 @@ import './pages/dashboards/AdminModule.css';
 import './pages/dashboards/ProposalOversight.css';
 import './pages/dashboards/AdminOverview.css';
 import './pages/dashboards/AdminCatalog.css';
+import './components/FocusRing.css';   // keep last: the keyboard focus outline
