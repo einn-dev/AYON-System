@@ -13,7 +13,9 @@ It puts the institute's research services in one place. Researchers submit propo
 
 - [What AYON does](#what-ayon-does)
 - [Who uses it](#who-uses-it)
+- [The MSIRC forms in AYON](#the-msirc-forms-in-ayon)
 - [How a proposal moves](#how-a-proposal-moves)
+- [Rules AYON checks](#rules-ayon-checks)
 - [Built with](#built-with)
 - [Project folders](#project-folders)
 - [Running it on your computer](#running-it-on-your-computer)
@@ -26,7 +28,9 @@ It puts the institute's research services in one place. Researchers submit propo
 ## What AYON does
 
 **For researchers**
-- **My Research**: submit Research Spotlight, Internally Funded and Externally Funded research
+- **My Research**: submit Research Spotlight and Internally Funded research
+- **External Research**: upload externally funded research for the record
+- **Terminal Reports**: submit Form No. 007 for approved Internally Funded Research
 - **Grants and Incentives**: apply for a Travel Subsidy, an Oral Presentation incentive or a Publication Incentive, with its own Submit button
 - The **MSIRC forms are filled in inside AYON**, each with its own fields and documents (see the table below)
 - A grant for presenting a paper (Form 001) or a presentation incentive (Form 003) needs an **approved Research Spotlight** first
@@ -36,7 +40,7 @@ It puts the institute's research services in one place. Researchers submit propo
 - Filter each list by status, type and year, and sort it; browse the Research Repository
 
 **For the college and the MSIRC offices**
-- Endorse, validate, approve or return proposals, each with a remarks field
+- Endorse, validate, approve or return proposals, each with a remarks field (optional to endorse, required to return or reject)
 - See the whole filled-in form, and **tick each office's own part of the form** (its checklist, recommendation or incentive amount) before signing
 - **Electronic signatures**: a saved signature plus a confirmation tick box, placed on the proposal at each signing step
 - Queues that show only what is waiting for each office
@@ -83,12 +87,14 @@ It puts the institute's research services in one place. Researchers submit propo
 |---|---|---|
 | My Research | Research Spotlight | Research Spotlight Entry (extended abstract guidelines, Certification and Endorsement) |
 | My Research | Internally Funded Research | MSIRC Form No. 005, Research Proposal for Internal Funding (up to ₱50,000.00, 5 months) |
-| My Research | Externally Funded Research | Title, abstract and documents |
+| External Research | Externally Funded Research | Title, abstract and documents |
 | Grants and Incentives | Travel Subsidy | Form No. 001, Travel Grant for Research Dissemination, or Form No. 008, Travel Authority for Conference Attendance |
 | Grants and Incentives | Oral Presentation | Form No. 003, International Presentation Cash Incentive |
 | Grants and Incentives | Publication Incentive | Form No. 002, Journal Publication Incentive, or Form No. 004, Book and Book Chapter Publication Incentives |
 
-Form No. 007 (Terminal Report) is not in AYON yet.
+| Terminal Reports | Terminal Report | Form No. 007, Terminal Report, for approved Internally Funded Research |
+
+A Terminal Report goes to the College Dean, then the MSIRC Special Assistant, then the MSIRC Director, who accepts it. Once accepted, the research is marked Completed and the report is added to its Repository entry.
 
 ---
 
@@ -101,7 +107,7 @@ Researcher submits
 College endorsement:  College Chairperson  →  College Coordinator  →  College Dean
    │   (an office with no account yet is skipped automatically)
    ▼
-MSIRC:  MSIRC Special Assistant (validate)  →  MSIRC Director  →  VCRED (final approval)
+MSIRC:  MSIRC Special Assistant (validate)  →  MSIRC Director (endorse)  →  VCRED (final approval)
    │
    ▼
 Approved  /  Rejected
@@ -118,6 +124,30 @@ Research and grant or incentive applications follow the same route. Any office c
 | For VCRED Approval | With VCRED |
 | Returned for Revision | Sent back to the researcher to fix |
 | Approved / Rejected | The final decision |
+
+---
+
+## Rules AYON checks
+
+These are checked on the server, so they hold even if someone gets around the page.
+
+**Submitting**
+- Your **college and department** must be set in your Profile before you submit. They must come from the official MSU Main Campus list (17 colleges). The list is in `client/src/data/Colleges.js` and `server/utils/colleges.js`; keep the two the same.
+- Each type needs its **required documents** (for example the Main Proposal Document) before it can be submitted or resubmitted. Drafts can be saved without them.
+- Documents are PDF, DOC or DOCX, up to 10 MB each. A Terminal Report file can be up to 20 MB, and a profile picture up to 2 MB.
+- Form 001 and Form 003 need an **approved Research Spotlight**, and **one Research Spotlight can have only one application per form**. If that application was returned, fix and resubmit it instead of starting a new one.
+- On Forms 002, 003 and 004, the year or date it was **presented or published cannot be later than this year**.
+- Names are up to 50 characters, and a contact number is 11 digits starting with 09.
+
+**Reviewing**
+- **Remarks** are optional when endorsing and required (at least 10 characters) when returning or rejecting.
+- Only **VCRED** gives the final approval. The MSIRC Director endorses to VCRED, returns, or rejects.
+- Approved and rejected are final. Only the Administrator can move them, and that is logged.
+
+**Managing accounts**
+- If the Administrator deactivates, demotes or moves the **last active endorser** for a college, department or office, AYON warns how many items would be left with nobody to act on them, and asks to save again to confirm.
+
+**Role names** used everywhere in AYON: Researcher, College Chairperson, College Coordinator, College Dean, MSIRC Special Assistant, MSIRC Director, VCRED, MSIRC Staff, Administrator. The labels live in `server/utils/terms.js` and `client/src/utils/terms.js`.
 
 ---
 
@@ -267,7 +297,8 @@ Put these in `server/.env`. **Never commit this file.** It is already listed in 
 - Keep `.env` files and Supabase keys out of GitHub. If a key was ever pushed, regenerate it in Supabase.
 - Turn on **Row Level Security** for the tables in Supabase. The server uses the service key, so the app keeps working.
 - Change the default administrator password after the first sign-in.
-- Uploaded files are checked by type (PDF, DOC, DOCX) and size (10 MB) on both the client and the server.
+- Uploaded files are checked by type (PDF, DOC, DOCX) and size on both the client and the server.
+- Uploaded documents are kept in a private storage bucket. AYON gives a link that lasts 10 minutes, only to people allowed to see that record. Keep the bucket private in Supabase.
 
 ---
 

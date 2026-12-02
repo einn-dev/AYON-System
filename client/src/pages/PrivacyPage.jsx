@@ -17,6 +17,7 @@ const SECTIONS = [
       'your college and department;',
       'your password, which is saved only in scrambled (hashed) form so that nobody can read it.',
     ],
+    after: ['If you choose to add them, we also keep a profile picture and the signature you draw or upload in AYON.'],
   },
   {
     title: 'Information created as you use AYON',
@@ -45,12 +46,23 @@ const SECTIONS = [
     body: ['What a person can see depends on their role and on the task they are doing:'],
     list: [
       'you can see your own account, proposals, grant applications, and notifications;',
-      'Research Coordinators, Chairpersons, and College Deans can see submissions from their own college or department so they can endorse them;',
+      'College Coordinators, College Chairpersons, and College Deans can see submissions from their own college or department so they can endorse them;',
       'the MSIRC Special Assistant, the MSIRC Director, MSIRC Staff, and VCRED can see submissions that reach their step of the process;',
       'system administrators can manage accounts and see system records;',
       'items marked Public in the repository can be viewed by others, while items marked Private are limited to authorized AYON users.',
     ],
     after: ['We do not sell your personal information.'],
+  },
+  {
+    title: 'Your documents, signature, and profile picture',
+    list: [
+      'the documents you upload are kept in private storage, not at a public web address. AYON opens them only for people allowed to see that record: you, the college offices and MSIRC offices handling it, and the system administrators. Each time, it makes a link that works for a few minutes only;',
+      'when a research item is marked Public in the repository, its document can be opened by anyone, including people who are not signed in. Approved research is stored as Private, and only you or an administrator can make it Public. Externally funded research always stays Private;',
+      'your signature is kept with your account and is placed on an MSIRC form only when you sign it yourself, by submitting a form that needs your signature or by endorsing as a college or MSIRC officer. People who can see that submission can see the signed form;',
+      'if you remove your signature, it is not used again, but forms you already signed keep it, because they are part of the official record;',
+      'your profile picture is shown with your name in AYON. You can remove it at any time in My Profile.',
+    ],
+    after: ['Opening a document that is not public and not your own is recorded in the audit log.'],
   },
   {
     title: 'Service providers',
