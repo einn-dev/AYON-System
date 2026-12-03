@@ -95,12 +95,6 @@ const fetchAll = async (table, columns, orderBy) => {
 const { personName } = require('../utils/names');
 const fullName = (u) => personName(u);
 
-/* where an open proposal is waiting */
-const waitingOn = (p) => {
-  if (p.status === 'for_endorsement') return STAGE_LABEL[p.endorsement_stage] || 'College';
-  return { submitted: 'MSIRC Special Assistant', under_review: 'MSIRC Director', endorsed: 'VCRED', returned: 'Researcher' }[p.status] || '—';
-};
-
 /* MSIRC Staff see only proposals that reached the MSIRC Special Assistant (same rule as their dashboard) */
 const staffCanSee = (p) => {
   if (['submitted', 'under_review', 'endorsed', 'approved', 'rejected'].includes(p.status)) return true;
@@ -295,8 +289,9 @@ const proposalRows = (list) => list
     college:    p.college || '—',
     type:       TYPE_LABEL[p.proposal_type] || p.proposal_type,
     status:     STATUS_LABEL[p.status] || p.status,
-    waiting:    ['approved', 'rejected'].includes(p.status) ? '—' : waitingOn(p),
     submitted:  day(p.when),
+    /* when it was approved or rejected (the final decision); still open: a dash */
+    decided:    ['approved', 'rejected'].includes(p.status) ? (day(p.decided_at || p.updated_at) || '—') : '—',
   }));
 
 /* Grants and Incentives: the applications on their MSIRC forms
@@ -434,8 +429,8 @@ router.get('/:type', verifyToken, authorizeRoles(...REPORT_ROLES), async (req, r
     if (format === 'csv') {
       let csv;
       if (type === 'proposals') {
-        csv = toCsv(['Research Title', 'Researcher', 'College', 'Proposal Type', 'Status', 'Waiting On', 'Date Submitted'],
-          rows.map(r => [r.title, r.researcher, r.college, r.type, r.status, r.waiting, r.submitted]));
+        csv = toCsv(['Research Title', 'Researcher', 'College', 'Proposal Type', 'Status', 'Date Submitted', 'Date Approved / Rejected'],
+          rows.map(r => [r.title, r.researcher, r.college, r.type, r.status, r.submitted, r.decided === '—' ? '' : r.decided]));
       } else if (type === 'grants') {
         csv = toCsv(['Title', 'Researcher', 'College', 'Type and Form', 'Status', 'Incentive Amount', 'Date Submitted'],
           rows.map(g => [g.proposal, g.researcher, g.college || '', g.type, g.status, g.amount === null ? '' : g.amount.toFixed(2), day(g.applied)]));
@@ -461,9 +456,9 @@ router.get('/:type', verifyToken, authorizeRoles(...REPORT_ROLES), async (req, r
       drawHeader(doc, TITLES[type], words, who);
 
       if (type === 'proposals') {
-        const widths = [150, 85, 80, 70, 55, 55];
-        drawRow(doc, ['Research Title', 'Researcher', 'College', 'Status', 'Waiting On', 'Date Submitted'], widths, true);
-        rows.forEach(r => drawRow(doc, [r.title, r.researcher, r.college, r.status, r.waiting, r.submitted], widths));
+        const widths = [147, 80, 88, 60, 60, 60];
+        drawRow(doc, ['Research Title', 'Researcher', 'College', 'Status', 'Date Submitted', 'Date Approved / Rejected'], widths, true);
+        rows.forEach(r => drawRow(doc, [r.title, r.researcher, r.college, r.status, r.submitted, r.decided], widths));
         if (!rows.length) doc.font('Helvetica').fontSize(9).fillColor('#6b5e61').text('No proposals match these filters.', 50);
         drawTotal(doc, `Total Proposals: ${rows.length}`);
       }
