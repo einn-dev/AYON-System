@@ -13,7 +13,7 @@ import { usePaged } from '../../components/Pager';
 /* ─────────────────────────────────────────────────────────────
    External Research (externally funded research, Repository only)
      ExternalDetails      the details of one item, in a window   (everyone who can see it)
-     CollegeExternalPage  read-only list of one college's items  (College Chairperson, College Coordinator, College Dean)
+     CollegeExternalPage  read-only list of one college's items  (College Chairperson, College Research Coordinator, College Dean)
      OfficeExternalPage   read-only list of every college's items, with totals, filters and a CSV
                           download in the order of VCRED's "Externally Funded Projects" report
                           (Admin, VCRED, MSIRC Director, MSIRC Special Assistant, MSIRC Staff)
@@ -113,7 +113,7 @@ export const ExternalDetails = ({ item, onClose }) => {
   );
 };
 
-/* ── College Chairperson, College Coordinator and College Dean: their college's External Research (read only) ── */
+/* ── College Chairperson, College Research Coordinator and College Dean: their college's External Research (read only) ── */
 export const CollegeExternalPage = () => {
   const [items, setItems]   = useState([]);
   const [college, setCollege] = useState('');
@@ -145,7 +145,7 @@ export const CollegeExternalPage = () => {
         <p>Externally funded research by researchers of {college || 'your college'}. Read only: these do not need your endorsement.</p>
       </div>
       <InfoNotice dismissKey="external_private_college">
-        These are <b>private</b> in the Research Repository: only the researcher, their college (College Chairperson, College Coordinator, College Dean) and the MSIRC offices can see them. Other researchers cannot see or search them.
+        These are <b>private</b> in the Research Repository: only the researcher, their college (College Chairperson, College Research Coordinator, College Dean) and the MSIRC offices can see them. Other researchers cannot see or search them.
       </InfoNotice>
       {failed && <div className="alert alert-error" role="alert">{failed}</div>}
       <div className="panel">

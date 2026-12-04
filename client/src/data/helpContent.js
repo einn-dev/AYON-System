@@ -43,10 +43,10 @@ const COLLEGE = [
     steps: [
       'Go to **For Endorsement**. Only proposals waiting for **you** are listed.',
       'Click **Review**. Read the details, the filled-in form (Form 005, the Research Spotlight entry, or Forms 001 to 004 and 008) and each document.',
-      'If the form has a checklist for you, tick each item, or choose the answer it asks for (for example the College Coordinator\'s clearance on Form 001). An item that is missing is a reason to return it instead.',
+      'If the form has a checklist for you, tick each item, or choose the answer it asks for (for example the College Research Coordinator\'s clearance on Form 001). An item that is missing is a reason to return it instead.',
       'Write your **remarks** if you want to (optional when you endorse).',
       'Tick the box under your signature, then click **Endorse and Sign**. It cannot be signed until your checklist is complete.',
-      'It goes to the next person: College Chairperson → College Coordinator → College Dean → MSIRC Special Assistant.',
+      'It goes to the next person: College Chairperson → College Research Coordinator → College Dean → MSIRC Special Assistant.',
     ],
   },
   {
@@ -108,7 +108,7 @@ export const GUIDES = {
       title: 'Track where your proposal is',
       steps: [
         'Open **My Research** or **Grants and Incentives**. The **Status** column shows the status and, under it, who has the proposal now.',
-        'Click **View Details** to see the tracker: the college steps (College Chairperson, College Coordinator, College Dean) and the office steps (MSIRC Special Assistant, MSIRC Director, VCRED).',
+        'Click **View Details** to see the tracker: the college steps (College Chairperson, College Research Coordinator, College Dean) and the office steps (MSIRC Special Assistant, MSIRC Director, VCRED).',
         'The **Signatures** section shows who has signed and who is next.',
         'You also get a notification (and an email) each time it moves.',
       ],
@@ -134,7 +134,7 @@ export const GUIDES = {
         '**Publication Incentive:** Form 002 for a journal article, or Form 004 for a book or book chapter.',
         'For Form 001 and Form 003, choose which of your **approved Research Spotlight** entries the application is for.',
         'Fill in the form\'s details, attach each document it asks for, and click **Submit Application**. You can also **Save as Draft**.',
-        'It goes through the same offices as your research: College Chairperson, College Coordinator, College Dean, MSIRC Special Assistant, MSIRC Director and VCRED. Each one ticks its part of the form.',
+        'It goes through the same offices as your research: College Chairperson, College Research Coordinator, College Dean, MSIRC Special Assistant, MSIRC Director and VCRED. Each one ticks its part of the form.',
       ],
     },
     {
@@ -156,7 +156,7 @@ export const GUIDES = {
         'Go to **External Research**. It is for finished research funded outside MSU, and it does not go through the offices.',
         'Fill in every field marked *: title, funding agency, researchers or co-authors, abstract (300 words at most), amount and dates. Keywords are optional. Attach the document (PDF or Word, up to 10 MB).',
         'Click **Upload and Store to Repository**. It is stored in the Research Repository right away and appears under **My External Research**.',
-        'It is always **private**: only you, your college (College Chairperson, College Coordinator, College Dean) and the MSIRC offices can see it. Other researchers cannot see or search it.',
+        'It is always **private**: only you, your college (College Chairperson, College Research Coordinator, College Dean) and the MSIRC offices can see it. Other researchers cannot see or search it.',
       ],
     },
     PROFILE,
@@ -329,7 +329,7 @@ export const GUIDES = {
 /* What each status means (in the order a proposal moves) */
 export const STATUS_HELP = [
   ['draft',           'Not submitted yet.'],
-  ['for_endorsement', 'At the college: the College Chairperson, College Coordinator and College Dean endorse it, in that order.'],
+  ['for_endorsement', 'At the college: the College Chairperson, College Research Coordinator and College Dean endorse it, in that order.'],
   ['submitted',       'With the MSIRC Special Assistant, who checks the documents.'],
   ['under_review',    'With the MSIRC Director.'],
   ['endorsed',        'Endorsed by the MSIRC Director; waiting for VCRED\'s final approval.'],
@@ -339,7 +339,7 @@ export const STATUS_HELP = [
 ];
 
 export const WHO_SIGNS = [
-  ['College Chairperson, College Coordinator, College Dean', '**Endorse and Sign**'],
+  ['College Chairperson, College Research Coordinator, College Dean', '**Endorse and Sign**'],
   ['MSIRC Special Assistant',                               '**Validate and Forward**'],
   ['MSIRC Director',                                  '**Endorse to VCRED**'],
   ['VCRED',                                          '**Grant Final Approval**'],
@@ -356,7 +356,7 @@ export const FAQ = [
   ['Who decides how much incentive I get?', 'The amounts follow the University\'s policies (see **Grant and incentive amounts**). The MSIRC Special Assistant checks your application and enters the amount.'],
   ['My proposal was returned. What now?', 'Open it from **My Research** or **Grants and Incentives**, read the reason, click **Edit and Resubmit**, fix it, and resubmit.'],
   ['Can I stop in the middle of the form?', 'Yes. Click **Save as Draft** on any step. Continue later from **My Research** or **Grants and Incentives** with **Continue Editing**.'],
-  ['Can I change my college or department?', 'Yes, in your profile. If your role depends on your college (College Coordinator, College Chairperson, College Dean), ask the Administrator first.'],
+  ['Can I change my college or department?', 'Yes, in your profile. If your role depends on your college (College Research Coordinator, College Chairperson, College Dean), ask the Administrator first.'],
   ['Who can see my proposal?', 'You, the endorsers of your college or department, the MSIRC office, VCRED and the Administrator. MSIRC Staff see only the title, status and dates.'],
 ];
 

@@ -46,7 +46,7 @@ const SECTIONS = [
     body: ['What a person can see depends on their role and on the task they are doing:'],
     list: [
       'you can see your own account, proposals, grant applications, and notifications;',
-      'College Coordinators, College Chairpersons, and College Deans can see submissions from their own college or department so they can endorse them;',
+      'College Research Coordinators, College Chairpersons, and College Deans can see submissions from their own college or department so they can endorse them;',
       'the MSIRC Special Assistant, the MSIRC Director, MSIRC Staff, and VCRED can see submissions that reach their step of the process;',
       'system administrators can manage accounts and see system records;',
       'items marked Public in the repository can be viewed by others, while items marked Private are limited to authorized AYON users.',

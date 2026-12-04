@@ -7,7 +7,7 @@
 const ROLE_LABEL = {
   /* the same names as client/src/utils/terms.js: keep the two lists the same */
   researcher:           'Researcher',
-  research_coordinator: 'College Coordinator',
+  research_coordinator: 'College Research Coordinator',
   chairperson:          'College Chairperson',
   college_dean:         'College Dean',
   msric_staff:          'MSIRC Staff',

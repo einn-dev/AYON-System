@@ -28,7 +28,7 @@ const { GRANT_FORMS, awardOf } = require('../utils/grantForms');
 const isGrantType = (t) => GRANT_TYPES.includes(t) || t === 'travel_oral';   // the old combined type too
 const PERIOD_LABEL = { all: 'All Time', year: 'This Year', 90: 'Last 90 Days', 30: 'Last 30 Days' };
 const STAGE_LABEL = {        // in endorsement order
-  chairperson: 'College Chairperson', research_coordinator: 'College Coordinator', college_dean: 'College Dean',
+  chairperson: 'College Chairperson', research_coordinator: 'College Research Coordinator', college_dean: 'College Dean',
 };
 const OFFICE_ROLES = ['special_assistant', 'msric_director', 'ovcred'];
 const PH_OFFSET_MS = 8 * 60 * 60 * 1000;   // dates are read in Philippine time (UTC+8)

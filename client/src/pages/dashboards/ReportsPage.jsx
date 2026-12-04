@@ -319,7 +319,7 @@ const ReportsPage = () => {
       {/* Totals: click a card to filter by that status */}
       <div className="rp-cardrow">
         <FilterCard label="Total" value={t?.total} sub="in the filters" color="" />
-        <FilterCard label="At the College" value={t?.at_college} sub="Chairperson, Coordinator, Dean" color="blue"
+        <FilterCard label="At the College" value={t?.at_college} sub="Chairperson, Research Coordinator, Dean" color="blue"
           status="for_endorsement" active={filters.status === 'for_endorsement'} onPick={pickStatus} />
         <FilterCard label="At MSIRC" value={t?.in_office} sub="Special Assistant, Director, VCRED" color="purple"
           status="at_msirc" active={filters.status === 'at_msirc'} onPick={pickStatus} />

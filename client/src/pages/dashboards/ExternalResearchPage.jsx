@@ -245,7 +245,7 @@ const ExternalResearchPage = () => {
 
               <div className="ext-private">
                 It is stored in the Research Repository as <b>private</b>: only you, your college (College Chairperson,
-                College Coordinator, College Dean) and the MSIRC offices can see it. Other researchers cannot see or search it.
+                College Research Coordinator, College Dean) and the MSIRC offices can see it. Other researchers cannot see or search it.
               </div>
               {problem && !saving && <p className="ext-still">Still needed: {problem}</p>}
               <button type="submit" className="btn btn-success" disabled={saving || !!problem}>

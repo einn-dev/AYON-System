@@ -86,7 +86,7 @@ const CoordinatorDashboard = () => {
   if (loading) return <div className="loading">Loading…</div>;
 
   return (
-    <Layout navItems={NAV_ITEMS} role="College Coordinator">
+    <Layout navItems={NAV_ITEMS} role="College Research Coordinator">
       <Routes>
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<Overview proposals={proposals} />} />

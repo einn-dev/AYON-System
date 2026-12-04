@@ -6,7 +6,7 @@ import { dateText } from '../utils/dates';
 
 /* ─────────────────────────────────────────────────────────────
    Shows where a proposal is in the workflow:
-     College:  College Chairperson → College Coordinator → College Dean
+     College:  College Chairperson → College Research Coordinator → College Dean
      Office:   MSIRC Special Assistant → MSIRC Director → VCRED → Decision
    and the history of every round: the college endorsements, then the office steps
    (validated, endorsed to VCRED, approved, returned, rejected), with the notes.
@@ -22,7 +22,7 @@ const OFFICE_CHAIN = ['special_assistant', 'msric_director', 'ovcred'];
 export { ROLE_LABEL };
 
 const SHORT = {
-  research_coordinator: 'College Coordinator',
+  research_coordinator: 'College Research Coordinator',
   chairperson:          'College Chairperson',
   college_dean:         'College Dean',
   special_assistant:    'MSIRC Special Assistant',

@@ -25,7 +25,7 @@ const PROPOSAL_TYPES = TYPE_LABEL;
 const STATUS_LABELS  = STATUS_LABEL;
 
 const OFFICE_LABELS = {
-  research_coordinator: 'College Coordinator',
+  research_coordinator: 'College Research Coordinator',
   chairperson:       'College Chairperson',
   college_dean:      'College Dean',
   special_assistant: 'MSIRC Special Assistant',

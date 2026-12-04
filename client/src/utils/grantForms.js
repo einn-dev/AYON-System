@@ -101,7 +101,7 @@ const GRANT_FORMS = {
     docs: [
       { label: 'Extended Abstract', required: true, hint: '1,200 to 2,000 words, following the guidelines above.' },
       { label: 'Certification and Endorsement', required: true,
-        hint: 'Certifies that the paper has not been presented elsewhere and is a product of a research work, endorsed by the College Coordinator, Chairman and College Dean.' },
+        hint: 'Certifies that the paper has not been presented elsewhere and is a product of a research work, endorsed by the College Research Coordinator, Chairman and College Dean.' },
       { label: 'Faculty Waiver Form', hint: 'Only for a student thesis entry presented by the adviser.' },
     ],
     steps: {

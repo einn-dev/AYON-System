@@ -10,7 +10,7 @@ export const OFFICE = 'MSIRC';
 /* ── roles ── */
 export const ROLE_LABEL = {
   researcher:           'Researcher',
-  research_coordinator: 'College Coordinator',
+  research_coordinator: 'College Research Coordinator',
   chairperson:          'College Chairperson',
   college_dean:         'College Dean',
   msric_staff:          'MSIRC Staff',

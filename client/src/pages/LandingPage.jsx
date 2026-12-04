@@ -23,7 +23,7 @@ const STAGE_STATUS = [
 
 const FEED = [
   'The researcher submitted the proposal and its documents.',
-  'The College Chairperson, College Coordinator and College Dean are endorsing it.',
+  'The College Chairperson, College Research Coordinator and College Dean are endorsing it.',
   'The MSIRC Special Assistant is checking the documents against the checklist.',
   'The MSIRC Director is reviewing the proposal.',
   'Waiting for the final approval of VCRED.',
@@ -62,7 +62,7 @@ const STATS = [
 /* [icon, who, what, details, the status while it is at this step] */
 const STEPS = [
   [FaUserGraduate,    'Researcher',        'Uploads the proposal',      'Pick the proposal type, fill in the details, and attach the Main Proposal Document plus any supporting documents. Save it as a draft anytime and submit when it is ready.', 'Draft, then Submitted'],
-  [FaBuildingColumns, 'College level',     'Endorses the proposal',     'The College Chairperson, then the College Coordinator, then the College Dean endorse it with their e-signature, or return it with remarks.', 'For College Endorsement'],
+  [FaBuildingColumns, 'College level',     'Endorses the proposal',     'The College Chairperson, then the College Research Coordinator, then the College Dean endorse it with their e-signature, or return it with remarks.', 'For College Endorsement'],
   [FaUserCheck,       'MSIRC Special Assistant', 'Validates completeness',    'Documents are checked against the digital checklist, then forwarded to the MSIRC Director or returned for correction.', 'For Validation'],
   [FaUserTie,         'MSIRC Director',    'Reviews and decides',       'The MSIRC Director reviews the validated proposal, then endorses it to VCRED, approves it, or returns it.', 'For MSIRC Director Review'],
   [FaStamp,           'VCRED',            'Gives the final approval',  'The Office of the Vice Chancellor for Research and Extension Development signs the final approval.', 'For VCRED Approval'],
