@@ -71,7 +71,7 @@ It puts the institute's research services in one place. Researchers submit propo
 |---|---|
 | Researcher | Submits research and grant or incentive applications, and follows their progress |
 | College Chairperson | First college endorsement (department level) |
-| College Coordinator | Second college endorsement |
+| College Research Coordinator | Second college endorsement |
 | College Dean | Last college endorsement |
 | MSIRC Special Assistant | Validates the proposal and forwards it to the MSIRC Director |
 | MSIRC Director | Endorses it to VCRED, or approves it |
@@ -118,7 +118,7 @@ When a Terminal Report is accepted, it replaces that file. The rules are in `ser
 Researcher submits
    │
    ▼
-College endorsement:  College Chairperson  →  College Coordinator  →  College Dean
+College endorsement:  College Chairperson  →  College Research Coordinator  →  College Dean
    │   (an office with no account yet is skipped automatically)
    ▼
 MSIRC:  MSIRC Special Assistant (validate)  →  MSIRC Director (endorse)  →  VCRED (final approval)
@@ -132,7 +132,7 @@ Research and grant or incentive applications follow the same route. Any office c
 | Status | Meaning |
 |---|---|
 | Draft | Saved by the researcher, not submitted yet (only the researcher sees it) |
-| For College Endorsement | With the College Chairperson, College Coordinator or College Dean |
+| For College Endorsement | With the College Chairperson, College Research Coordinator or College Dean |
 | For Validation | With the MSIRC Special Assistant |
 | For MSIRC Director Review | With the MSIRC Director |
 | For VCRED Approval | With VCRED |
@@ -161,7 +161,7 @@ These are checked on the server, so they hold even if someone gets around the pa
 **Managing accounts**
 - If the Administrator deactivates, demotes or moves the **last active endorser** for a college, department or office, AYON warns how many items would be left with nobody to act on them, and asks to save again to confirm.
 
-**Role names** used everywhere in AYON: Researcher, College Chairperson, College Coordinator, College Dean, MSIRC Special Assistant, MSIRC Director, VCRED, MSIRC Staff, Administrator. The labels live in `server/utils/terms.js` and `client/src/utils/terms.js`.
+**Role names** used everywhere in AYON: Researcher, College Chairperson, College Research Coordinator, College Dean, MSIRC Special Assistant, MSIRC Director, VCRED, MSIRC Staff, Administrator. The labels live in `server/utils/terms.js` and `client/src/utils/terms.js`.
 
 ---
 
