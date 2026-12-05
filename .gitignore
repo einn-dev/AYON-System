@@ -11,3 +11,17 @@ node_modules/
 /coverage
 .DS_Store
 *.log
+
+# Local environment variants (keys must never reach GitHub)
+.env.*
+!.env.example
+
+# Private demo data, database backups and one-time SQL scripts
+demo_data.sql
+server/demo-tools/
+*.dump
+*.backup
+update-*.sql
+
+# Old copies of screens kept during redesigns
+.icons-backup/
