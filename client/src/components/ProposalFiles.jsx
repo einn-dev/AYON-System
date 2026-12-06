@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { FaCirclePlus, FaFileLines, FaArrowUpRightFromSquare, FaDownload } from '../utils/icons';
+import { FaCirclePlus, FaFileLines, FaArrowUpRightFromSquare, FaDownload, FaClock } from '../utils/icons';
 import './ProposalFiles.css';
 import API from '../services/authService';
 import { GrantFormView, mainDocLabel } from './GrantForms';
@@ -105,6 +105,45 @@ export const FileButtons = ({ path, name, label = 'document', small = true }) =>
 };
 
 const extOf  = (name) => String(name || '').split('?')[0].split('.').pop().toLowerCase();
+/* a file sent again after its submission was returned: it has earlier versions,
+   or its AYON name ends in _v2, _v3 ... */
+const isUpdated = (f) => (f?.versions?.length > 0)
+  || /^[A-Z]{3,4}-\d{4}-\d{4}_.+_v\d+\.[a-z0-9]{1,5}$/i.test(String(f?.file_name || ''));
+const dateText = (d) => {
+  const t = d ? new Date(d) : null;
+  return t && !Number.isNaN(t.getTime())
+    ? t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+};
+
+/* The earlier versions of a document (kept when it was replaced on a resubmit), newest first.
+   Closed at first; each version can be viewed and downloaded. */
+export const PreviousVersions = ({ versions, label = 'document' }) => {
+  const [open, setOpen] = useState(false);
+  const list = versions || [];
+  if (!list.length) return null;
+  return (
+    <div className="pf-versions">
+      <button type="button" className="pf-versions-toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+        <FaClock aria-hidden="true" /> {open ? 'Hide' : 'Show'} previous versions ({list.length})
+      </button>
+      {open && (
+        <ul className="pf-versions-list">
+          {list.map((v, i) => (
+            <li key={v.file_id || v.file_path || i}>
+              <div className="pf-text">
+                <span className="pf-version-of">
+                  Version {list.length - i}{dateText(v.replaced_at) ? ` · replaced on ${dateText(v.replaced_at)}` : ''}
+                </span>
+                <small>{nameOf(v)}{sizeText(v.file_size) ? ` · ${sizeText(v.file_size)}` : ''}</small>
+              </div>
+              <FileButtons path={v.file_path} name={v.file_name} label={`version ${list.length - i} of the ${label}`} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 const nameOf = (f) => f.file_name || decodeURIComponent(String(f.file_path || '').split('?')[0].split('/').pop() || 'Document');
 export const sizeText = (n) => {
   const b = Number(n);
@@ -138,10 +177,14 @@ export const ProposalFiles = ({ proposal, files, title = 'Documents', compact = 
             <li key={f.file_id || `${f.kind}-${i}`}>
               <FaFileLines className="pf-ic" aria-hidden="true" />
               <div className="pf-text">
-                <b>{f.kind === 'main' ? mainLabel : f.label}</b>
+                <b>
+                  {f.kind === 'main' ? mainLabel : f.label}
+                  {isUpdated(f) && <span className="pf-updated" title="This file replaced the one that was returned">Updated</span>}
+                </b>
                 <small>{nameOf(f)}{sizeText(f.file_size) ? ` · ${sizeText(f.file_size)}` : ''}</small>
               </div>
               <FileButtons path={f.file_path} name={f.file_name} label={f.kind === 'main' ? mainLabel : f.label} />
+              <PreviousVersions versions={f.versions} label={f.kind === 'main' ? mainLabel : f.label} />
             </li>
           ))}
         </ul>

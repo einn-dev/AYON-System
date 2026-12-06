@@ -12,6 +12,7 @@ const { logAudit }                    = require('../utils/audit');
 const { personName }                  = require('../utils/names');
 const { ROLE_LABEL }                  = require('../utils/terms');
 const { contentProblem }              = require('../utils/proposalFiles');
+const { proposalNamer, extOf, versionOf } = require('../utils/fileNames');
 
 /* ─────────────────────────────────────────────────────────────
    Terminal Report (MSIRC Form No. 007) for approved Internally Funded Research.
@@ -87,15 +88,23 @@ const uploadReport = (req, res, next) => upload.single('report')(req, res, (err)
 });
 
 const bucket = () => supabase.storage.from(process.env.SUPABASE_BUCKET);
-const storeFile = async (file, proposalId) => {
-  const ext = (file.originalname.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z]/g, '') || 'pdf';
-  const key = `terminal-reports/${proposalId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await bucket().upload(key, file.buffer, { contentType: file.mimetype, upsert: false });
+/* Puts the report in Storage under its standard AYON name (fileNames.js):
+     terminal-reports/2026/IFR-0162/IFR-2026-0162_Tocalo_Terminal-Report.pdf
+   A report sent again after it was returned gets the next version (_v2, _v3 ...). */
+const storeFile = async (file, p, oldName = null) => {
+  const ext   = extOf(file.originalname).replace(/[^a-z0-9]/g, '') || 'pdf';
+  const names = await proposalNamer(p, 'terminal-reports');
+  const name  = names.name('Terminal Report', ext, { version: oldName ? versionOf(oldName) + 1 : 1 });
+  let key = `${names.folder}/${name}`;
+  let { error } = await bucket().upload(key, file.buffer, { contentType: file.mimetype, upsert: false });
+  if (error && /exist|duplicate/i.test(String(error.message))) {
+    key = `${names.folder}/${name.replace(/\.[a-z0-9]+$/i, '')}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+    ({ error } = await bucket().upload(key, file.buffer, { contentType: file.mimetype, upsert: false }));
+  }
   if (error) throw error;
   const { data } = bucket().getPublicUrl(key);
-  return { key, url: data?.publicUrl || key };
+  return { key, url: data?.publicUrl || key, name };
 };
-/* the storage key inside a public link, to remove an old file (never throws) */
 const removeFile = async (url) => {
   try {
     const m = String(url || '').match(/\/terminal-reports\/[^?#]+/);
@@ -106,7 +115,7 @@ const removeFile = async (url) => {
 /* ── loading ── */
 const proposalOf = async (id) => {
   const { data, error } = await supabase
-    .from('research_proposals').select('proposal_id, user_id, title, description, proposal_type, status')
+    .from('research_proposals').select('proposal_id, user_id, title, description, proposal_type, status, form_no, created_at')
     .eq('proposal_id', id).maybeSingle();
   if (error) throw error;
   return data || null;
@@ -138,6 +147,7 @@ const shape = (r, p, u) => ({
   form_data:   asObject(r.form_data),
   signatures:  asList(r.signatures),
   history:     asList(r.history),
+  previous_files: asList(r.previous_files),
   title:       p?.title || '',
   first_name:  u?.first_name || '', middle_name: u?.middle_name || '', last_name: u?.last_name || '',
   college:     u?.college || '', department: u?.department || '',
@@ -233,7 +243,7 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
        goes straight to the MSIRC Special Assistant, like a submission skips a missing role */
     const deans = await endorsersFor('college_dean', me);
     const noDean = deans.length === 0;
-    const stored = req.file ? await storeFile(req.file, p.proposal_id) : null;
+    const stored = req.file ? await storeFile(req.file, p, old?.file_path ? (old.file_name || 'report') : null) : null;
     const leader = {
       role: 'researcher', signer_name: personName(me) || 'Project Leader',
       image_data: sig.signature.image_data, signed_at: now,
@@ -248,21 +258,36 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
       user_id:     req.user.user_id,
       status:      noDean ? 'for_validation' : 'for_dean',
       form_data:   f,
-      ...(stored ? { file_path: stored.url, file_name: clean(req.file.originalname, 255), file_size: req.file.size } : {}),
+      ...(stored ? { file_path: stored.url, file_name: stored.name, file_size: req.file.size } : {}),
       signatures:  [leader],                  // a resubmit starts the signing again
       history,
       return_reason: null, returned_by_label: null, returned_at: null,
       submitted_at: now, updated_at: now,
     };
-    const q = old
-      ? supabase.from('terminal_reports').update(row).eq('report_id', old.report_id)
-      : supabase.from('terminal_reports').insert(row);
-    const { error: saveErr } = await q;
+    /* the returned file is kept as an earlier version (it stays in Storage) */
+    const keepOld = !!(stored && old?.file_path);
+    if (keepOld) {
+      row.previous_files = [
+        { file_path: old.file_path, file_name: old.file_name || null, file_size: old.file_size ?? null, replaced_at: now },
+        ...asList(old.previous_files),
+      ];
+    }
+    const save = (data) => (old
+      ? supabase.from('terminal_reports').update(data).eq('report_id', old.report_id)
+      : supabase.from('terminal_reports').insert(data));
+    let { error: saveErr } = await save(row);
+    let oldKept = keepOld;
+    if (saveErr && keepOld && /previous_files/i.test(String(saveErr.message))) {
+      /* add-file-versions.sql not run yet: saved without it, the old file is removed as before */
+      delete row.previous_files;
+      oldKept = false;
+      ({ error: saveErr } = await save(row));
+    }
     if (saveErr) {
       if (stored) await removeFile(stored.url);
       throw saveErr;
     }
-    if (stored && old?.file_path) await removeFile(old.file_path);
+    if (stored && old?.file_path && !oldKept) await removeFile(old.file_path);
 
     if (noDean) {
       await notifyRole('special_assistant', {

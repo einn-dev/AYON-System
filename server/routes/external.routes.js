@@ -3,7 +3,8 @@ const { researcherPlaceMissing, PLACE_MISSING } = require('../utils/colleges');
 const router   = express.Router();
 const multer   = require('multer');
 const supabase = require('../config/supabase');
-const { contentProblem } = require('../utils/proposalFiles');
+const { contentProblem, keyFromPath } = require('../utils/proposalFiles');
+const { recordNamer, extOf } = require('../utils/fileNames');
 const { notifyUser } = require('../utils/notify');
 const { notifyStaff } = require('../utils/roleNotify');
 const { personName } = require('../utils/names');
@@ -64,15 +65,33 @@ const labelsOf = (v) => {
   try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.map((x) => clean(x, LABEL_MAX)) : []; } catch { return []; }
 };
 
-/* puts one file in storage and gives back its public link */
-const store = async (file) => {
-  const ext  = (file.originalname.split('.').pop() || 'pdf').toLowerCase();
-  const name = `external/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await supabase.storage.from(process.env.SUPABASE_BUCKET)
-    .upload(name, file.buffer, { contentType: file.mimetype, upsert: false });
+/* puts one file in storage under its standard AYON name (fileNames.js) and gives back its public link:
+     external/2026/EXT-0017/EXT-2026-0017_Tocalo_Memorandum-of-Agreement.pdf */
+const store = async (file, target) => {
+  const ext = extOf(file.originalname).replace(/[^a-z0-9]/g, '') || 'pdf';
+  const name = target.namer.name(target.label, ext, { taken: target.taken });
+  let key = `${target.namer.folder}/${name}`;
+  let { error } = await supabase.storage.from(process.env.SUPABASE_BUCKET)
+    .upload(key, file.buffer, { contentType: file.mimetype, upsert: false });
+  if (error && /exist|duplicate/i.test(String(error.message))) {
+    key = `${target.namer.folder}/${name.replace(/\.[a-z0-9]+$/i, '')}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+    ({ error } = await supabase.storage.from(process.env.SUPABASE_BUCKET)
+      .upload(key, file.buffer, { contentType: file.mimetype, upsert: false }));
+  }
   if (error) throw error;
-  const { data } = supabase.storage.from(process.env.SUPABASE_BUCKET).getPublicUrl(name);
-  return data?.publicUrl || name;
+  const { data } = supabase.storage.from(process.env.SUPABASE_BUCKET).getPublicUrl(key);
+  return { url: data?.publicUrl || key, name };
+};
+
+/* the main document of an externally funded research (the same words as the screen) */
+const EXT_MAIN = 'Research Document';
+
+/* removes files already uploaded when saving fails (best effort) */
+const removeUploaded = async (urls) => {
+  const keys = (urls || []).map(keyFromPath).filter(Boolean);
+  if (!keys.length) return;
+  try { await supabase.storage.from(process.env.SUPABASE_BUCKET).remove(keys); }
+  catch (e) { console.error('External research: could not remove uploaded files:', e.message || e); }
 };
 
 const clean   = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -126,14 +145,9 @@ router.post('/', verifyToken, authorizeRoles('researcher'), uploadFiles, async (
     if (meErr) throw meErr;
     if (researcherPlaceMissing(meX)) return res.status(400).json(PLACE_MISSING);
 
-    /* all files go to storage first, so nothing is saved half-way if one fails */
-    const file_path = await store(main);
-    const extra = [];
-    for (let i = 0; i < supporting.length; i += 1) {
-      extra.push({ label: labels[i], file_name: clean(supporting[i].originalname, 255),
-        file_size: supporting[i].size, file_path: await store(supporting[i]) });
-    }
-
+    /* the record is saved first, so its number can name the files (EXT-2026-0017_...);
+       if an upload fails, the record is removed again and nothing is left half-way */
+    const now = new Date().toISOString();
     const { data: row, error } = await supabase
       .from('externally_funded')
       .insert({
@@ -145,7 +159,7 @@ router.post('/', verifyToken, authorizeRoles('researcher'), uploadFiles, async (
         sdgs:            f.sdgs,
         description:     f.description,
         keywords:        null,
-        file_path,
+        file_path:       null,
         funding_amount:  Number(f.funding_amount),
         start_date:      f.start_date,
         end_date:        f.end_date,
@@ -154,10 +168,32 @@ router.post('/', verifyToken, authorizeRoles('researcher'), uploadFiles, async (
       .single();
     if (error) throw error;
 
-    if (extra.length) {
-      const { error: fErr } = await supabase.from('external_files')
-        .insert(extra.map((x) => ({ ...x, external_id: row.external_id })));
-      if (fErr) throw fErr;
+    const namer = await recordNamer({ code: 'EXT', id: row.external_id, createdAt: now, userId: req.user.user_id, folder: 'external' });
+    const taken = new Set();
+    const uploaded = [];
+    let file_path;
+    const extra = [];
+    try {
+      const m = await store(main, { namer, label: EXT_MAIN, taken });
+      uploaded.push(m.url);
+      file_path = m.url;
+      for (let i = 0; i < supporting.length; i += 1) {
+        const s = await store(supporting[i], { namer, label: labels[i], taken });
+        uploaded.push(s.url);
+        extra.push({ label: labels[i], file_name: s.name, file_size: supporting[i].size, file_path: s.url });
+      }
+      const { error: pathErr } = await supabase.from('externally_funded')
+        .update({ file_path }).eq('external_id', row.external_id);
+      if (pathErr) throw pathErr;
+      if (extra.length) {
+        const { error: fErr } = await supabase.from('external_files')
+          .insert(extra.map((x) => ({ ...x, external_id: row.external_id })));
+        if (fErr) throw fErr;
+      }
+    } catch (upErr) {
+      await removeUploaded(uploaded);
+      await supabase.from('externally_funded').delete().eq('external_id', row.external_id);
+      throw upErr;
     }
 
     const { data: user } = await supabase

@@ -1,4 +1,5 @@
 const supabase = require('../config/supabase');
+const { proposalNamer, extOf, versionOf } = require('./fileNames');
 
 /* ─────────────────────────────────────────────────────────────
    The documents of a proposal (table proposal_files).
@@ -101,17 +102,29 @@ const originalName = (f) => {
   return name.replace(/[\\/]/g, '_').slice(0, 255);
 };
 
-/* Puts one file in Supabase Storage. Returns { file_path, storage_key, ... } */
-const putFile = async (f, folder = 'proposals') => {
-  const ext = (originalName(f).split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
-  const key = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-  const { error } = await bucket().upload(key, f.buffer, { contentType: f.mimetype, upsert: false });
+/* Puts one file in Supabase Storage. Returns { file_path, storage_key, ... }
+   target (optional): { folder, name } from fileNames.js, the standard AYON name.
+   Without it the file gets a random name in folder (older callers). */
+const isTaken = (error) => /exist|duplicate/i.test(String(error && error.message))
+  || String(error && (error.statusCode || error.status)) === '409';
+const putFile = async (f, folder = 'proposals', target = null) => {
+  const ext = extOf(originalName(f)).replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
+  let key = target
+    ? `${target.folder}/${target.name}`
+    : `${folder}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+  let { error } = await bucket().upload(key, f.buffer, { contentType: f.mimetype, upsert: false });
+  /* the same name is still in Storage (an older copy not removed yet): a short random
+     tail keeps the Storage key unique, the name shown stays the standard one */
+  if (error && target && isTaken(error)) {
+    key = `${target.folder}/${target.name.replace(/(\.[a-z0-9]+)$/i, '')}-${Math.random().toString(36).slice(2, 6)}.${extOf(target.name)}`;
+    ({ error } = await bucket().upload(key, f.buffer, { contentType: f.mimetype, upsert: false }));
+  }
   if (error) throw error;
   const { data } = bucket().getPublicUrl(key);
   return {
     file_path:   data?.publicUrl || key,
     storage_key: key,
-    file_name:   originalName(f),
+    file_name:   target ? target.name : originalName(f),
     file_size:   f.size || (f.buffer ? f.buffer.length : null),
     mime_type:   f.mimetype || null,
   };
@@ -142,13 +155,34 @@ const keyFromPath = (fp) => {
 
 /* Uploads the new files first (so nothing is saved if an upload fails).
    Returns the rows to insert, without proposal_id. On failure it removes
-   whatever it already uploaded and throws. */
-const uploadAll = async ({ main, supporting }, userId) => {
+   whatever it already uploaded and throws.
+   naming (optional) gives the files their standard AYON names (fileNames.js):
+     proposal  proposal_id, proposal_type, form_no, created_at, user_id
+     keep      the documents the proposal keeps (their names stay taken)
+     removed   the documents being replaced or removed
+     bump      true on a resubmission: a document that replaces one with the
+               same label gets the next version (_v2, _v3 ...)                 */
+const uploadAll = async ({ main, supporting }, userId, naming = null) => {
   const done = [];
+  let names = null;
+  let taken = null;
+  if (naming && naming.proposal && naming.proposal.proposal_id) {
+    names = await proposalNamer(naming.proposal);
+    taken = new Set((naming.keep || []).map(f => String(f.file_name || '').toLowerCase()).filter(Boolean));
+  }
+  /* the standard name of one new file, or null (random name) */
+  const targetOf = (f, kind, label) => {
+    if (!names) return null;
+    const prev = (naming.removed || []).filter(r => (kind === 'main' ? r.kind === 'main' : r.kind === 'supporting' && r.label === label));
+    const last = prev.length ? Math.max(...prev.map(r => versionOf(r.file_name))) : 0;
+    const version = naming.bump ? (prev.length ? last + 1 : 1) : Math.max(1, last);
+    const ext = extOf(originalName(f)).replace(/[^a-z0-9]/g, '').slice(0, 5) || 'pdf';
+    return { folder: names.folder, name: names.name(kind === 'main' ? names.mainLabel : label, ext, { version, taken }) };
+  };
   try {
-    if (main) done.push({ kind: 'main', label: MAIN_LABEL, uploaded_by: userId, ...(await putFile(main)) });
+    if (main) done.push({ kind: 'main', label: MAIN_LABEL, uploaded_by: userId, ...(await putFile(main, 'proposals', targetOf(main, 'main', MAIN_LABEL))) });
     for (const s of supporting || []) {
-      done.push({ kind: 'supporting', label: s.label, uploaded_by: userId, ...(await putFile(s.file)) });
+      done.push({ kind: 'supporting', label: s.label, uploaded_by: userId, ...(await putFile(s.file, 'proposals', targetOf(s.file, 'supporting', s.label))) });
     }
     return done;
   } catch (err) {
@@ -161,9 +195,14 @@ const uploadAll = async ({ main, supporting }, userId) => {
 const sortFiles = (rows) => [...(rows || [])].sort((a, b) =>
   (a.kind === 'main' ? 0 : 1) - (b.kind === 'main' ? 0 : 1) || Number(a.file_id) - Number(b.file_id));
 
-const listFiles = async (proposalId) => {
-  const { data, error } = await supabase
-    .from('proposal_files').select('*').eq('proposal_id', proposalId);
+/* replaced_at is missing until add-file-versions.sql is run */
+const noVersions = (error) => /replaced_at|replaced_by|previous_files/i.test(String(error && error.message));
+
+/* The current documents of one proposal (all: also the earlier versions kept on a resubmit) */
+const listFiles = async (proposalId, { all = false } = {}) => {
+  const base = () => supabase.from('proposal_files').select('*').eq('proposal_id', proposalId);
+  let { data, error } = all ? await base() : await base().is('replaced_at', null);
+  if (error && !all && noVersions(error)) ({ data, error } = await base());
   if (error) throw error;
   return sortFiles(data);
 };
@@ -177,7 +216,26 @@ const publicFile = (f) => ({
   file_path:   f.file_path,
   file_size:   f.file_size ?? null,
   uploaded_at: f.uploaded_at || null,
+  ...(f.versions ? { versions: f.versions } : {}),
 });
+
+/* the earlier versions of a document, newest first: the rows it replaced, and the rows they replaced */
+const versionsOf = (file, old) => {
+  const out = [];
+  const seen = new Set();
+  let wave = [file.file_id];
+  while (wave.length) {
+    const prev = old.filter(o => wave.includes(o.replaced_by) && !seen.has(o.file_id));
+    prev.forEach(o => { seen.add(o.file_id); out.push(o); });
+    wave = prev.map(o => o.file_id);
+  }
+  return out
+    .sort((a, b) => String(b.replaced_at || '').localeCompare(String(a.replaced_at || '')) || Number(b.file_id) - Number(a.file_id))
+    .map(o => ({
+      file_id: o.file_id, file_name: o.file_name || null, file_path: o.file_path,
+      file_size: o.file_size ?? null, uploaded_at: o.uploaded_at || null, replaced_at: o.replaced_at || null,
+    }));
+};
 
 /* Adds p.files to every proposal (best effort, never throws).
    A proposal with no rows yet but an old file_path shows that file as its main document. */
@@ -193,7 +251,10 @@ const attachFiles = async (proposals) => {
     const by = {};
     (data || []).forEach(f => { (by[f.proposal_id] = by[f.proposal_id] || []).push(f); });
     list.forEach(p => {
-      const rows = sortFiles(by[p.proposal_id]).map(publicFile);
+      const all  = by[p.proposal_id] || [];
+      const old  = all.filter(f => f.replaced_at);
+      const rows = sortFiles(all.filter(f => !f.replaced_at))
+        .map(f => publicFile({ ...f, versions: versionsOf(f, old) }));
       /* an older single file (file_path) with no row yet is shown as the main document */
       if (p.file_path && !rows.some(f => f.kind === 'main')) rows.unshift(legacy(p));
       p.files = rows;
@@ -229,26 +290,59 @@ const planChange = (current, { add = [], removeIds = [] }) => {
   return { ok: true, removed, keep, newMain: newMain || null, hasMain: !!(newMain || keep.some(f => f.kind === 'main')) };
 };
 
-/* Saves the plan: deletes removed rows, inserts the new ones, keeps file_path in step.
-   Storage objects of removed rows are deleted afterwards (best effort). */
-const applyChange = async (proposalId, plan, add) => {
-  if (plan.removed.length) {
-    const { error } = await supabase.from('proposal_files').delete()
-      .in('file_id', plan.removed.map(f => f.file_id));
-    if (error) throw error;
-  }
-  if (add.length) {
+/* Saves the plan: inserts the new rows, keeps file_path in step.
+   keepReplaced (a resubmission): a document replaced by a new one with the same label
+   is kept as an earlier version (replaced_at, replaced_by) and stays in Storage.
+   Everything else that is removed is deleted, rows and Storage objects (best effort). */
+const applyChange = async (proposalId, plan, add, { keepReplaced = false } = {}) => {
+  const now = new Date().toISOString();
+  const same = (r, a) => r.kind === a.kind && (r.kind === 'main' || r.label === a.label);
+  let kept = keepReplaced ? plan.removed.filter(r => add.some(a => same(r, a))) : [];
+
+  /* marked first, so the new main document can take the "one main" place */
+  const keptIds = kept.filter(r => r.file_id).map(r => r.file_id);
+  if (keptIds.length) {
     const { error } = await supabase.from('proposal_files')
-      .insert(add.map(a => ({ ...a, proposal_id: Number(proposalId) })));
+      .update({ replaced_at: now }).in('file_id', keptIds);
+    if (error) {
+      if (!noVersions(error)) throw error;
+      kept = [];                                   // add-file-versions.sql not run yet: delete them as before
+    }
+  }
+  const gone = plan.removed.filter(r => r.file_id && !kept.includes(r));
+  if (gone.length) {
+    const { error } = await supabase.from('proposal_files').delete()
+      .in('file_id', gone.map(f => f.file_id));
     if (error) throw error;
   }
-  await removeKeys(plan.removed.map(f => f.storage_key || keyFromPath(f.file_path)));
+  let inserted = [];
+  if (add.length) {
+    const { data, error } = await supabase.from('proposal_files')
+      .insert(add.map(a => ({ ...a, proposal_id: Number(proposalId) })))
+      .select('file_id, kind, label');
+    if (error) throw error;
+    inserted = data || [];
+  }
+  /* each kept document points to the one that replaced it; an older single file
+     (file_path only, no row yet) is saved as a row so it is kept too */
+  for (const r of kept) {
+    const n = inserted.find(a => same(r, a));
+    if (!n) continue;
+    const { error } = r.file_id
+      ? await supabase.from('proposal_files').update({ replaced_by: n.file_id }).eq('file_id', r.file_id)
+      : await supabase.from('proposal_files').insert({
+        proposal_id: Number(proposalId), kind: 'main', label: MAIN_LABEL, file_name: r.file_name || null,
+        file_path: r.file_path, replaced_at: now, replaced_by: n.file_id,
+      });
+    if (error) console.error('Could not link an earlier version:', error.message || error);
+  }
+  await removeKeys(gone.map(f => f.storage_key || keyFromPath(f.file_path)));
 };
 
 /* Deletes every document of a proposal (rows and Storage objects). Best effort. */
 const removeAllFiles = async (proposalId, extraPath = null) => {
   try {
-    const rows = await listFiles(proposalId);
+    const rows = await listFiles(proposalId, { all: true });
     const keys = rows.map(f => f.storage_key || keyFromPath(f.file_path));
     if (extraPath && !rows.some(f => f.file_path === extraPath)) keys.push(keyFromPath(extraPath));
     await supabase.from('proposal_files').delete().eq('proposal_id', proposalId);

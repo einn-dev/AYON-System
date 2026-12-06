@@ -139,6 +139,11 @@ const mayOpen = async (me, path) => {
 
   const tr = await one('terminal_reports', 'report_id, user_id, proposal_id', 'file_path', path).catch(() => null);
   if (tr && await mayTerminal(me, tr)) return { kind: 'terminal_report', id: tr.proposal_id, owner: tr.user_id };
+  /* an earlier version of a terminal report (kept when it was sent again after a return) */
+  const { data: trOld } = await supabase.from('terminal_reports')
+    .select('report_id, user_id, proposal_id').contains('previous_files', [{ file_path: path }]).limit(1);
+  const tro = (trOld || [])[0];
+  if (tro && await mayTerminal(me, tro)) return { kind: 'terminal_report', id: tro.proposal_id, owner: tro.user_id };
 
   const xf = await one('external_files', 'external_id', 'file_path', path);
   if (xf && await mayExternal(me, xf.external_id)) return { kind: 'external', id: xf.external_id };

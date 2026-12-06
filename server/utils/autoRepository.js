@@ -2,6 +2,7 @@ const supabase = require('../config/supabase');
 const { personName } = require('./names');
 const { TYPE_LABEL } = require('./terms');
 const { putFile } = require('./proposalFiles');
+const { proposalNamer } = require('./fileNames');
 const { form005Pdf } = require('./form005Pdf');
 
 /* ─────────────────────────────────────────────────────────────
@@ -40,10 +41,12 @@ const repositoryFile = async (p) => {
     const buffer = await form005Pdf({
       title: p.title, form_data: p.form_data, submittedBy, approvedAt: p.decided_at || p.updated_at,
     });
-    const safeTitle = String(p.title || 'research').replace(/[^A-Za-z0-9 _-]+/g, '').trim().slice(0, 80) || 'research';
+    /* its standard AYON name: repository/2026/IFR-0162/IFR-2026-0162_Tocalo_Form-005.pdf */
+    const names = await proposalNamer(p, 'repository');
     const stored = await putFile(
-      { buffer, size: buffer.length, mimetype: 'application/pdf', originalname: `Form 005 - ${safeTitle}.pdf` },
+      { buffer, size: buffer.length, mimetype: 'application/pdf', originalname: 'Form-005.pdf' },
       'repository',
+      { folder: names.folder, name: names.name('Form 005', 'pdf') },
     );
     return stored.file_path;
   }
@@ -84,7 +87,7 @@ const storeApproved = async (proposalId) => {
 
     const { data: p, error } = await supabase
       .from('research_proposals')
-      .select('proposal_id, user_id, title, description, file_path, proposal_type, status, form_no, form_data, submitted_at, decided_at, updated_at')
+      .select('proposal_id, user_id, title, description, file_path, proposal_type, status, form_no, form_data, created_at, submitted_at, decided_at, updated_at')
       .eq('proposal_id', proposalId)
       .maybeSingle();
     if (error) throw error;

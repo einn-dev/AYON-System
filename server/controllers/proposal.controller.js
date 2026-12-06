@@ -116,19 +116,12 @@ const submitProposal = async (req, res) => {
     if (fail) return res.status(400).json(fail);
   }
 
-  let rows;
+  /* the proposal is saved first (as a draft), so its number can name the files;
+     if an upload fails, the draft is removed again */
+  const now = new Date().toISOString();
+  let proposal;
   try {
-    rows = await uploadAll(up, req.user.user_id);
-  } catch (err) {
-    console.error('Supabase upload error:', err);
-    return res.status(500).json({ message: 'File upload failed. Please try again.' });
-  }
-  const main = rows.find(r => r.kind === 'main');
-
-  try {
-    /* saved as a draft first; submitting then moves it on (so a failed step never loses the work) */
-    const now = new Date().toISOString();
-    const { data: proposal, error: propError } = await supabase.from('research_proposals')
+    const { data, error: propError } = await supabase.from('research_proposals')
       .insert({
         user_id: req.user.user_id,
         proposal_type: type,
@@ -136,21 +129,42 @@ const submitProposal = async (req, res) => {
         ...(fm.form_no ? { form_no: fm.form_no, form_data: fm.form_data } : {}),
         title,
         description: desc || null,
-        file_path:   main ? main.file_path : null,
+        file_path:   null,
         status:      'draft',
         created_at:  now,
         updated_at:  now,
       })
       .select('proposal_id').single();
     if (propError) throw propError;
+    proposal = data;
+  } catch (err) {
+    console.error('submitProposal error:', err);
+    return res.status(500).json({ message: 'Server error.' });
+  }
+  const dropDraft = () => supabase.from('research_proposals').delete().eq('proposal_id', proposal.proposal_id);
 
+  let rows;
+  try {
+    rows = await uploadAll(up, req.user.user_id, {
+      proposal: { proposal_id: proposal.proposal_id, proposal_type: type, form_no: fm.form_no || null, created_at: now, user_id: req.user.user_id },
+    });
+  } catch (err) {
+    console.error('Supabase upload error:', err);
+    await dropDraft();
+    return res.status(500).json({ message: 'File upload failed. Please try again.' });
+  }
+  const main = rows.find(r => r.kind === 'main');
+
+  try {
     if (rows.length) {
       const { error: fErr } = await supabase.from('proposal_files')
         .insert(rows.map(r => ({ ...r, proposal_id: proposal.proposal_id })));
-      if (fErr) {
-        await supabase.from('research_proposals').delete().eq('proposal_id', proposal.proposal_id);
-        throw fErr;
-      }
+      if (fErr) { await dropDraft(); throw fErr; }
+    }
+    if (main) {
+      const { error: pathErr } = await supabase.from('research_proposals')
+        .update({ file_path: main.file_path }).eq('proposal_id', proposal.proposal_id);
+      if (pathErr) { await dropDraft(); throw pathErr; }
     }
 
     if (asDraft) {
@@ -334,7 +348,10 @@ const updateDraft = async (req, res) => {
 
     let rows;
     try {
-      rows = await uploadAll(up, req.user.user_id);
+      rows = await uploadAll(up, req.user.user_id, {
+        proposal: { proposal_id: draft.proposal_id, proposal_type: type, form_no: fm.form_no || null, created_at: draft.created_at, user_id: draft.user_id },
+        keep: plan.keep, removed: plan.removed,
+      });
     } catch (err) {
       console.error('Supabase upload error:', err);
       return res.status(500).json({ message: 'File upload failed. Please try again.' });
@@ -946,7 +963,10 @@ const resubmitProposal = async (req, res) => {
     let rows = [];
     if (up.main || up.supporting.length) {
       try {
-        rows = await uploadAll(up, req.user.user_id);
+        /* a document that replaces a returned one gets the next version (_v2, _v3 ...) */
+        rows = await uploadAll(up, req.user.user_id, {
+          proposal: proposal, keep: plan.keep, removed: plan.removed, bump: true,
+        });
       } catch (err) {
         console.error('Supabase upload error:', err);
         return res.status(500).json({ message: 'File upload failed. Please try again.' });
@@ -987,7 +1007,8 @@ const resubmitProposal = async (req, res) => {
 
     /* the documents (an old single file without a row is simply replaced by file_path above) */
     if (filesChanged) {
-      await applyChange(proposal.proposal_id, { ...plan, removed: plan.removed.filter(f => f.file_id) }, rows);
+      /* a replaced document is kept as an earlier version (it was what the office returned) */
+      await applyChange(proposal.proposal_id, plan, rows, { keepReplaced: true });
     }
 
     const finalTitle = titleChanged ? titleIn : proposal.title;

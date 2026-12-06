@@ -9,7 +9,7 @@ import InfoNotice from './InfoNotice';
 import API from '../services/authService';
 import { useAuth } from '../context/AuthContext';
 import { SignConfirm } from './Signature';
-import { FileButtons, sizeText } from './ProposalFiles';
+import { FileButtons, sizeText, PreviousVersions } from './ProposalFiles';
 import { budgetTotals, PLAN_MONTHS } from '../utils/grantForms';
 import { personName } from '../utils/names';
 import './OriginalForm.css';
@@ -192,11 +192,15 @@ const ReportCard = ({ proposal, report }) => {
 };
 
 const ReportFile = ({ report }) => (report.file_path ? (
-  <div className="tr-file">
-    {/\.docx?$/i.test(report.file_name || '') ? <FaFileWord className="tr-file-ic word" /> : <FaFilePdf className="tr-file-ic" />}
-    <div className="tr-file-text"><b>{report.file_name || 'Terminal report'}</b><small>Full terminal report{report.file_size ? ` · ${sizeText(report.file_size)}` : ''}</small></div>
-    <FileButtons path={report.file_path} name={report.file_name} label="terminal report" />
-  </div>
+  <>
+    <div className="tr-file">
+      {/\.docx?$/i.test(report.file_name || '') ? <FaFileWord className="tr-file-ic word" /> : <FaFilePdf className="tr-file-ic" />}
+      <div className="tr-file-text"><b>{report.file_name || 'Terminal report'}</b><small>Full terminal report{report.file_size ? ` · ${sizeText(report.file_size)}` : ''}</small></div>
+      <FileButtons path={report.file_path} name={report.file_name} label="terminal report" />
+    </div>
+    {/* the earlier files, kept when the report was sent again after a return */}
+    <PreviousVersions versions={report.previous_files} label="terminal report" />
+  </>
 ) : null);
 
 const History = ({ report }) => (report.history?.length ? (

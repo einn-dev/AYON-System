@@ -16,7 +16,27 @@
 .pf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .pf-text b { font-size: 0.86rem; color: #3d3235; }
 .pf-text small { font-size: 0.76rem; color: #796b6d; overflow-wrap: anywhere; }
+.pf-updated {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 20px;
+  background: #faf3d9; color: #7e6a11; font-size: 0.68rem; font-weight: 600; vertical-align: 1px;
+}
 .pf-list .btn { flex-shrink: 0; text-decoration: none; }
+.pf-list li:has(.pf-versions) { flex-wrap: wrap; }
+
+/* earlier versions of a document (kept on a resubmit) */
+.pf-versions { flex-basis: 100%; margin: 2px 0 0 26px; }
+.pf-versions-toggle {
+  background: none; border: none; padding: 2px 0; cursor: pointer;
+  font-size: 0.76rem; color: #8d1b2d; display: inline-flex; align-items: center; gap: 5px;
+}
+.pf-versions-toggle:hover { text-decoration: underline; }
+.pf-versions-list {
+  list-style: none; margin: 6px 0 2px; padding: 0 0 0 12px; border-left: 2px solid #efe5e6;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.pf-versions-list li { display: flex; align-items: center; gap: 10px; border: none; padding: 0; background: none; }
+.pf-version-of { font-size: 0.8rem; color: #5f5355; }
+.pf-versions-list .pf-text small { color: #8a7d7f; }
 .pf-compact .pf-list li { padding: 6px 8px; }
 
 /* editor */
