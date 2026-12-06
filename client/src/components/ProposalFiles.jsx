@@ -108,7 +108,7 @@ const extOf  = (name) => String(name || '').split('?')[0].split('.').pop().toLow
 /* a file sent again after its submission was returned: it has earlier versions,
    or its AYON name ends in _v2, _v3 ... */
 const isUpdated = (f) => (f?.versions?.length > 0)
-  || /^[A-Z]{3,4}-\d{4}-\d{4}_.+_v\d+\.[a-z0-9]{1,5}$/i.test(String(f?.file_name || ''));
+  || /^[A-Z]{3,4}-\d{4}-\d{4,}_.+_v\d+\.[a-z0-9]{1,5}$/i.test(String(f?.file_name || ''));
 const dateText = (d) => {
   const t = d ? new Date(d) : null;
   return t && !Number.isNaN(t.getTime())
