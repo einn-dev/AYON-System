@@ -120,3 +120,8 @@
 .ao-health { margin-bottom: 16px; }
 .ao-h-link { font-size: 0.78rem; color: #8d1b2d; font-weight: 600; text-decoration: none; margin-top: 2px; position: relative; }
 .ao-h-link:hover { text-decoration: underline; }
+/* Waiting for an Account: college steps with nobody to act (amber, so it stands out) */
+.ao-vacant { border-left: 4px solid #eda100; }
+.ao-vacant h2 { display: flex; align-items: center; gap: 8px; }
+.ao-vacant h2 .ic { color: #b67a00; }
+.ao-vacant .panel-header { gap: 12px; flex-wrap: wrap; }

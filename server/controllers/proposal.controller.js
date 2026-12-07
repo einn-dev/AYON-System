@@ -11,7 +11,7 @@ const { sendApprovalNotice, sendRejectionNotice } = require('../utils/approvalNo
 const { storeApproved } = require('../utils/autoRepository');
 const {
   CHAIN, ROLE_LABEL, NOTE_MIN, NOTE_MAX,
-  ownerOf, nextStage, endorsedRoles, inScope, notifyIds, roundOf, attachTrail,
+  ownerOf, nextStage, endorsedRoles, inScope, notifyIds, roundOf, attachTrail, alertVacant, vacantText,
 } = require('../utils/endorsementChain');
 const {
   readUpload, readIds, uploadAll, listFiles, attachFiles, planChange, applyChange, removeKeys, keyFromPath,
@@ -242,6 +242,7 @@ const startReview = async (req, proposal) => {
     title:       `${wordFor(proposal).P} Submitted`,
     message:     stage
       ? `Your ${wordFor(proposal).p} "${title}" has been submitted. It is now waiting for endorsement by the ${ROLE_LABEL[stage.role]}.`
+        + (stage.vacant ? ` ${vacantText(stage.role, owner)}` : '')
       : `Your ${wordFor(proposal).p} "${title}" has been submitted successfully.`,
   });
 
@@ -254,6 +255,8 @@ const startReview = async (req, proposal) => {
       title:       `${wordFor(proposal).P} waiting for your endorsement`,
       message:     `"${title}" by ${by} is waiting for your endorsement.`,
     });
+    /* nobody holds that step yet: it waits there, and the Administrator is told */
+    if (stage.vacant) await alertVacant({ proposal_id: proposal.proposal_id, title, role: stage.role, owner });
   } else {
     /* no college endorsers for this researcher: the Special Assistants have it */
     await notifyRole('special_assistant', {
@@ -272,7 +275,9 @@ const startReview = async (req, proposal) => {
 
   return {
     message: stage
-      ? `Submitted. It is now with the ${ROLE_LABEL[stage.role]} for endorsement.`
+      ? (stage.vacant
+        ? `Submitted. It is waiting for the ${ROLE_LABEL[stage.role]}. ${vacantText(stage.role, owner)}`
+        : `Submitted. It is now with the ${ROLE_LABEL[stage.role]} for endorsement.`)
       : 'Submitted successfully.',
     status: stage ? 'for_endorsement' : 'submitted',
   };
@@ -1027,6 +1032,7 @@ const resubmitProposal = async (req, res) => {
       title:       `${wordFor(proposal).P} Resubmitted`,
       message:     stage
         ? `Your revised ${wordFor(proposal).p} "${finalTitle}" starts again from the college level. It is now with the ${ROLE_LABEL[stage.role]} for endorsement.`
+          + (stage.vacant ? ` ${vacantText(stage.role, owner)}` : '')
         : `Your revised ${wordFor(proposal).p} "${finalTitle}" is back with MSIRC for validation.`,
     }];
     const { error: nErr } = await supabase.from('notifications').insert(notes);
@@ -1038,6 +1044,7 @@ const resubmitProposal = async (req, res) => {
         title:       `Resubmitted ${wordFor(proposal).p} waiting for your endorsement`,
         message:     `"${finalTitle}" was edited and resubmitted by ${fullName(owner) || 'the researcher'} (round ${revision + 1}). It is waiting for your endorsement.`,
       });
+      if (stage.vacant) await alertVacant({ proposal_id: proposal.proposal_id, title: finalTitle, role: stage.role, owner });
     } else {
       await notifyRole('special_assistant', {
         proposal_id: proposal.proposal_id,
@@ -1068,6 +1075,7 @@ const resubmitProposal = async (req, res) => {
     return res.status(200).json({
       message:        stage
         ? `${wordFor(proposal).P} resubmitted. It starts again from the college level and is now with the ${ROLE_LABEL[stage.role]}.`
+          + (stage.vacant ? ` ${vacantText(stage.role, owner)}` : '')
         : `${wordFor(proposal).P} resubmitted. It is back in the MSIRC Special Assistant's queue.`,
       status:         stage ? 'for_endorsement' : 'submitted',
       endorsement_stage: stage ? stage.role : null,
@@ -1200,7 +1208,8 @@ const endorseProposal = async (req, res) => {
         proposal_id: Number(id),
         notif_type:  'endorsement',
         title:       `${wordFor(proposal).P} Endorsed`,
-        message:     `Your ${wordFor(proposal).p} "${proposal.title}" was endorsed by the ${ROLE_LABEL[role]}. It is now with ${whereTo}.${note ? ` Note: ${note}` : ''}`,
+        message:     `Your ${wordFor(proposal).p} "${proposal.title}" was endorsed by the ${ROLE_LABEL[role]}. It is now with ${whereTo}.`
+          + `${next && next.vacant ? ` ${vacantText(next.role, owner)}` : ''}${note ? ` Note: ${note}` : ''}`,
       });
 
       if (next) {
@@ -1210,6 +1219,7 @@ const endorseProposal = async (req, res) => {
           title:       `${wordFor(proposal).P} waiting for your endorsement`,
           message:     `"${proposal.title}" by ${by} was endorsed by the ${ROLE_LABEL[role]} and is waiting for your endorsement.`,
         });
+        if (next.vacant) await alertVacant({ proposal_id: id, title: proposal.title, role: next.role, owner });
       } else {
         await notifyRole('special_assistant', {
           proposal_id: Number(id),
@@ -1237,6 +1247,7 @@ const endorseProposal = async (req, res) => {
       return res.status(200).json({
         message: next
           ? `${wordFor(proposal).P} endorsed and signed. It is now with the ${ROLE_LABEL[next.role]}.`
+            + (next.vacant ? ` ${vacantText(next.role, owner)}` : '')
           : `${wordFor(proposal).P} endorsed and signed. It completed the college endorsements and is now with the MSIRC Special Assistant.`,
         status:            next ? 'for_endorsement' : 'submitted',
         endorsement_stage: next ? next.role : null,

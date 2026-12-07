@@ -39,7 +39,7 @@ const statusText = statusLabel;
 export const isMyTurn = (p, role) => p.status === 'for_endorsement' && p.endorsement_stage === role;
 
 /* The next college role for the "Endorsing sends it to …" note: the first one in the order
-   that has not endorsed yet in this round (a role with no account is skipped by the server) */
+   that has not endorsed yet in this round (a role with no account is not skipped: it waits there) */
 const nextLabel = (role, p) => {
   const round = roundOf(p);
   const done = (p?.endorsements || [])
@@ -331,7 +331,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
 
             <div style={{ marginTop: 12, padding: 10, background: '#f0f6ff', borderRadius: 8, border: '1px solid #bee3f8', fontSize: '0.78rem', color: '#2c5282' }}>
               Endorsing sends it to the <b>{nextLabel(role, selected)}</b>
-              {nextLabel(role, selected) !== 'MSIRC Special Assistant' ? ' (or the next available level if that office has no account)' : ''}.
+              {nextLabel(role, selected) !== 'MSIRC Special Assistant' ? ' (it waits there if that office has no account yet)' : ''}.
               Returning sends it back to the researcher and does not sign.
             </div>
           </div>

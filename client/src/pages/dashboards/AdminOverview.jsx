@@ -150,6 +150,48 @@ const AdminOverview = ({ users }) => {
           <HBars rows={collegeRows} total={total} bind={bind} color="#1baf7a" />
         </div>
 
+        {/* every college step is required: these wait until the role has an account */}
+        {data && (data.waiting_for_account || []).length > 0 && (
+          <div className="panel ao-vacant">
+            <div className="panel-header">
+              <div>
+                <h2><FaTriangleExclamation className="ic" aria-hidden="true" /> Waiting for an Account</h2>
+                <div className="ao-sub">These college steps have no active account, so the submissions are waiting there. Create or activate the account to let them move on.</div>
+              </div>
+              <Link className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }} to="/admin/users">Open User Accounts</Link>
+            </div>
+            <div className="ao-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Missing Account</th>
+                    <th>College or Department</th>
+                    <th>Waiting</th>
+                    <th>Longest Wait</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.waiting_for_account.map(g => (
+                    <tr key={`${g.role}|${g.place}`}>
+                      <td><strong>{g.role_label}</strong></td>
+                      <td>{g.place}</td>
+                      <td>
+                        {[g.proposals ? `${g.proposals} submission${g.proposals === 1 ? '' : 's'}` : null,
+                          g.reports ? `${g.reports} terminal report${g.reports === 1 ? '' : 's'}` : null].filter(Boolean).join(', ')}
+                      </td>
+                      <td>
+                        <span className={`ao-wait ${g.oldest_days >= 30 ? 'hot' : g.oldest_days >= 14 ? 'warm' : ''}`}>
+                          {g.oldest_days} day{g.oldest_days === 1 ? '' : 's'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
         <div className="panel">
           <div className="panel-header">
             <div>

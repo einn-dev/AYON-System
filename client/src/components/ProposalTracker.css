@@ -165,3 +165,10 @@
 .pt-htoggle { color: #796b6d; display: inline-flex; transition: transform 0.2s; }
 .pt-history[open] .pt-htoggle { transform: rotate(180deg); }
 .pt-history[open] summary { margin-bottom: 6px; }
+/* waiting at a college step nobody holds yet (no account for that role) */
+.pt-vacant {
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 12px;
+  background: #fdf6e4; border: 1px solid #f0dca4; border-left: 4px solid #eda100; border-radius: 8px;
+  padding: 10px 12px; font-size: 0.83rem; line-height: 1.5; color: #6b4a00;
+}
+.pt-vacant svg { flex-shrink: 0; margin-top: 3px; color: #b67a00; }

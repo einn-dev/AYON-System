@@ -7,7 +7,7 @@ const supabase = require('../config/supabase');
 const { verifyToken, authorizeRoles } = require('../middleware/authMiddleware');
 const { requireSignature }            = require('../utils/signatures');
 const { notifyRole, notifyStaff }     = require('../utils/roleNotify');
-const { endorsersFor, notifyIds }     = require('../utils/endorsementChain');
+const { endorsersFor, notifyIds, alertVacant, vacantText } = require('../utils/endorsementChain');
 const { logAudit }                    = require('../utils/audit');
 const { personName }                  = require('../utils/names');
 const { ROLE_LABEL }                  = require('../utils/terms');
@@ -202,7 +202,10 @@ router.get('/proposals/:id/terminal-report', verifyToken, async (req, res) => {
     const owner = await userOf(p.user_id);
     if (!(await canView(req.user, owner))) return res.status(403).json({ message: 'You cannot view this report.' });
     const r = await reportOfProposal(p.proposal_id);
-    return res.json({ report: r ? shape(r, p, owner) : null });
+    const out = r ? shape(r, p, owner) : null;
+    /* waiting for a College Dean that the college does not have yet */
+    if (out && r.status === 'for_dean') out.dean_vacant = (await endorsersFor('college_dean', owner)).length === 0;
+    return res.json({ report: out });
   } catch (err) {
     return fail(res, err, 'get');
   }
@@ -239,8 +242,8 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     const me  = await userOf(req.user.user_id);
     if (researcherPlaceMissing(me)) return res.status(400).json(PLACE_MISSING);
     const now = new Date().toISOString();
-    /* a college with no active College Dean: the Dean step is skipped and the report
-       goes straight to the MSIRC Special Assistant, like a submission skips a missing role */
+    /* the College Dean step is required: a college with no active College Dean account keeps
+       the report waiting for the Dean (the Administrator is told), like a submission does */
     const deans = await endorsersFor('college_dean', me);
     const noDean = deans.length === 0;
     const stored = req.file ? await storeFile(req.file, p, old?.file_path ? (old.file_name || 'report') : null) : null;
@@ -250,13 +253,11 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     };
     const history = [...asList(old?.history), {
       action: 'submitted', label: old ? 'Resubmitted' : 'Submitted', by: personName(me) || 'Researcher', at: now,
-    }, ...(noDean ? [{
-      action: 'skipped', label: 'College Dean step skipped: the college has no College Dean account, so it went to the MSIRC Special Assistant', at: now,
-    }] : [])];
+    }];
     const row = {
       proposal_id: p.proposal_id,
       user_id:     req.user.user_id,
-      status:      noDean ? 'for_validation' : 'for_dean',
+      status:      'for_dean',
       form_data:   f,
       ...(stored ? { file_path: stored.url, file_name: stored.name, file_size: req.file.size } : {}),
       signatures:  [leader],                  // a resubmit starts the signing again
@@ -290,12 +291,7 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     if (stored && old?.file_path && !oldKept) await removeFile(old.file_path);
 
     if (noDean) {
-      await notifyRole('special_assistant', {
-        proposal_id: p.proposal_id, notif_type: 'submission',
-        title: old ? 'Terminal Report Resubmitted' : 'New Terminal Report',
-        message: `${personName(me) || 'A researcher'} ${old ? 'resubmitted' : 'submitted'} the Terminal Report for "${p.title}". `
-          + `${me?.college || 'Their college'} has no College Dean account, so it came straight to you for validation.`,
-      });
+      await alertVacant({ proposal_id: p.proposal_id, title: p.title, role: 'college_dean', owner: me, what: 'terminal report for' });
     } else {
       await notifyIds(deans, {
         proposal_id: p.proposal_id, notif_type: 'submission',
@@ -309,7 +305,7 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     });
     return res.status(old ? 200 : 201).json({
       message: noDean
-        ? 'Terminal report submitted. Your college has no College Dean account, so it went straight to the MSIRC Special Assistant.'
+        ? `Terminal report submitted. It is waiting for your College Dean. ${vacantText('college_dean', me)}`
         : 'Terminal report submitted. It is now with your College Dean.',
     });
   } catch (err) {

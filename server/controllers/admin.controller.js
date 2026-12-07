@@ -8,7 +8,7 @@ const supabase = require('../config/supabase');
 const { logAudit, fullName } = require('../utils/audit');
 const { withOptionalColumns } = require('../utils/optionalColumns');
 const { notifyRole } = require('../utils/roleNotify');
-const { endorsersFor, ownerOf } = require('../utils/endorsementChain');
+const { endorsersFor, ownerOf, notifyWaiting } = require('../utils/endorsementChain');
 const { STATUS_LABEL, ROLE_LABEL, roleLabel } = require('../utils/terms');
 const { attachFiles } = require('../utils/proposalFiles');
 const { sendEmail } = require('../utils/mailer');
@@ -231,6 +231,14 @@ const createUser = async (req, res) => {
       targetId:   newUser.user_id,
       targetName: fullName({ first_name, middle_name, last_name }),
       details:    { role, email: emailLc },
+    });
+
+    /* a new Chairperson, Research Coordinator or Dean: anything that was waiting
+       for that role in their department/college is now in their queue */
+    await notifyWaiting({
+      user_id: newUser.user_id, role_type: role, is_active: true,
+      college:    ROLES_NEED_COLLEGE.includes(role) ? collegeIn : null,
+      department: ROLES_NEED_DEPARTMENT.includes(role) ? deptIn : null,
     });
 
     return res.status(201).json({
@@ -488,6 +496,16 @@ const applyUserChanges = async (req, id, input) => {
       ...base,
       action:  newActive ? 'user_activated' : 'user_deactivated',
       details: reason ? { reason } : null,
+    });
+  }
+
+  /* now holds a college role here (activated, given the role, or moved): what was waiting is theirs */
+  const nowActive = statusChanging ? newActive : target.is_active !== false;
+  if (nowActive && (roleChanging || statusChanging || placeChanging)) {
+    await notifyWaiting({
+      user_id: target.user_id, role_type: effectiveRole, is_active: true,
+      college:    'college' in userUpdates ? userUpdates.college : target.college,
+      department: 'department' in userUpdates ? userUpdates.department : target.department,
     });
   }
 
@@ -944,6 +962,38 @@ const buildActivity = ({ submissions, endorsements, reviews, checks }) => {
   return { lastAction, decisionDate, bump };
 };
 
+/* College steps with no active account: every proposal waiting at the Chairperson,
+   Research Coordinator or Dean of a college/department that has nobody in that role,
+   and every terminal report waiting for a Dean the college does not have.
+   Grouped by role and place: [{ role, role_label, place, proposals, reports, oldest_days }]. Never throws. */
+const vacantSteps = async (sent, now) => {
+  try {
+    const groups = {};
+    const holders = {};
+    const add = async (role, owner, kind, since) => {
+      const field = SCOPE_OF[role];
+      const place = field ? String(owner?.[field] || '').trim() : '';
+      if (!place) return;
+      const key = `${role}|${place}`;
+      if (!(key in holders)) holders[key] = (await endorsersFor(role, owner)).length;
+      if (holders[key]) return;
+      const g = groups[key] || (groups[key] = { role, role_label: roleLabel(role), place, proposals: 0, reports: 0, oldest_days: 0 });
+      g[kind] += 1;
+      g.oldest_days = Math.max(g.oldest_days, Math.max(0, Math.floor((now - (since || now)) / DAY_MS)));
+    };
+    for (const p of sent) {
+      if (p.status === 'for_endorsement' && SCOPE_OF[p.endorsement_stage]) await add(p.endorsement_stage, p.users, 'proposals', p.last);
+    }
+    const { data: reports } = await supabase.from('terminal_reports')
+      .select('report_id, status, submitted_at, users ( college, department )').eq('status', 'for_dean');
+    for (const r of reports || []) await add('college_dean', r.users, 'reports', ts(r.submitted_at));
+    return Object.values(groups).sort((a, b) => b.oldest_days - a.oldest_days);
+  } catch (err) {
+    console.error('vacantSteps failed:', err.message || err);
+    return [];
+  }
+};
+
 const getDashboard = async (req, res) => {
   try {
     const range = ['all', 'year', '90', '30'].includes(String(req.query.range)) ? String(req.query.range) : 'all';
@@ -959,7 +1009,7 @@ const getDashboard = async (req, res) => {
 
     const [proposals, submissions, endorsements, reviews, checks] = await Promise.all([
       fetchAll('research_proposals',
-        'proposal_id, title, proposal_type, status, submitted_at, created_at, updated_at, users ( first_name, middle_name, last_name, college )',
+        'proposal_id, title, proposal_type, status, endorsement_stage, submitted_at, created_at, updated_at, users ( first_name, middle_name, last_name, college, department )',
         'proposal_id'),
       fetchAll('submissions', 'submission_id, proposal_id, date_submitted, approved_date, rejected_date', 'submission_id'),
       fetchAll('endorsements', 'endorsement_id, proposal_id, date_endorsed, date_rejected', 'endorsement_id'),
@@ -1030,6 +1080,9 @@ const getDashboard = async (req, res) => {
       .sort((a, b) => b.waiting_days - a.waiting_days)
       .slice(0, 300);
 
+    /* ── waiting for an account: college steps that nobody holds yet (they wait, they are not skipped) ── */
+    const waitingForAccount = await vacantSteps(sent, now);
+
     /* ── system health (each one is optional, so a missing table never breaks the page) ── */
     const weekAgo = new Date(now - 7 * DAY_MS).toISOString();
     const head = { count: 'exact', head: true };
@@ -1057,6 +1110,7 @@ const getDashboard = async (req, res) => {
       by_type:    byType,
       months,
       needs_attention: needsAttention,
+      waiting_for_account: waitingForAccount,
       health: {
         failed_emails_7d:     failedEmails,
         failed_logins_7d:     failedLogins,

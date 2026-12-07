@@ -13,7 +13,10 @@ const { activeHolders } = require('./roleNotify');
    SCOPE says how each role is matched to the researcher:
      college    → same college as the researcher
      department → same department as the researcher
-   A role with no active account for that college/department is skipped.
+   Every step is required: a role with no active account for that
+   college/department is NOT skipped. The proposal waits at that step
+   (the Administrator is told), and it moves on as soon as an account
+   for that role and college/department is created or activated.
    ───────────────────────────────────────────────────────────── */
 const CHAIN = ['chairperson', 'research_coordinator', 'college_dean'];
 
@@ -54,16 +57,94 @@ const endorsersFor = async (role, owner) => {
   return (data || []).map(u => u.user_id);
 };
 
-/* The first college step, starting at position `from`, that has somebody to act.
-   Roles in `skip` (for example, the ones that already endorsed this round) are passed over.
-   Returns { role, ids } or null when every remaining step is skipped. */
+/* The next college step, starting at position `from`. Every step is required, so a step
+   with nobody to act is not skipped: it is returned with vacant: true, and the proposal waits there.
+   Roles in `skip` (the ones that already endorsed this round) are passed over.
+   Returns { role, ids, vacant } or null when every college step is done. */
 const nextStage = async (owner, from = 0, skip = []) => {
   for (let i = from; i < CHAIN.length; i += 1) {
     if (skip.includes(CHAIN[i])) continue;
     const ids = await endorsersFor(CHAIN[i], owner);
-    if (ids.length) return { role: CHAIN[i], ids };
+    return { role: CHAIN[i], ids, vacant: ids.length === 0 };
   }
   return null;
+};
+
+/* "College of Engineering" or "Civil Engineering Department": where a role is matched */
+const placeOf = (role, owner) => clean(owner?.[SCOPE[role]]) || null;
+
+/* A proposal (or terminal report) is waiting at a step nobody holds yet:
+   tells every active Administrator, so they can create or activate the account. Never throws. */
+const alertVacant = async ({ proposal_id = null, title, role, owner, what = 'submission' }) => {
+  try {
+    const { notifyRole } = require('./roleNotify');
+    const label = ROLE_LABEL[role] || 'endorser';
+    const place = placeOf(role, owner) || 'the researcher\'s college';
+    const by    = personName(owner) || 'a researcher';
+    return await notifyRole('admin', {
+      proposal_id: proposal_id ? Number(proposal_id) : null,
+      notif_type:  'general',
+      title:       `Waiting for a ${label} account`,
+      message:     `The ${what} "${title}" by ${by} is waiting for the ${label} of ${place}, but ${place} has no active ${label} account yet. `
+        + `Create or activate one in User Accounts so it can move on.`,
+    });
+  } catch (err) {
+    console.error('alertVacant failed:', err.message || err);
+    return 0;
+  }
+};
+
+/* What a researcher is told while their proposal waits at a step nobody holds yet */
+const vacantText = (role, owner) => {
+  const label = ROLE_LABEL[role] || 'endorser';
+  const place = placeOf(role, owner) || 'your college';
+  return `${place} has no ${label} account in AYON yet, so it will wait there until one is added. The Administrator has been told.`;
+};
+
+/* Someone now holds a college role (a new account, or one activated, given the role, or moved):
+   tells them how many proposals and terminal reports of their college/department are waiting for them.
+   user: { user_id, role_type, college, department, is_active }. Never throws. */
+const notifyWaiting = async (user) => {
+  try {
+    const role = user?.role_type;
+    const field = SCOPE[role];
+    const place = field ? clean(user?.[field]) : '';
+    if (!field || !place || user.is_active === false) return 0;
+
+    const { data: inPlace, error } = await supabase.from('users').select('user_id').eq(field, place);
+    if (error) throw error;
+    const researchers = (inPlace || []).map(u => u.user_id).filter(id => Number(id) !== Number(user.user_id));
+    if (!researchers.length) return 0;
+
+    const { count: proposals, error: e1 } = await supabase.from('research_proposals')
+      .select('proposal_id', { count: 'exact', head: true })
+      .eq('status', 'for_endorsement').eq('endorsement_stage', role).in('user_id', researchers);
+    if (e1) throw e1;
+    let reports = 0;
+    if (role === 'college_dean') {
+      const { count, error: e2 } = await supabase.from('terminal_reports')
+        .select('report_id', { count: 'exact', head: true })
+        .eq('status', 'for_dean').in('user_id', researchers);
+      if (e2) throw e2;
+      reports = count || 0;
+    }
+    const total = (proposals || 0) + reports;
+    if (!total) return 0;
+
+    const parts = [];
+    if (proposals) parts.push(`${proposals} submission${proposals === 1 ? '' : 's'}`);
+    if (reports) parts.push(`${reports} terminal report${reports === 1 ? '' : 's'}`);
+    await notifyIds([user.user_id], {
+      notif_type: 'endorsement',
+      title:      'Waiting for your endorsement',
+      message:    `${parts.join(' and ')} from ${place} ${total === 1 ? 'is' : 'are'} waiting for your endorsement. `
+        + `${total === 1 ? 'It was' : 'They were'} waiting until ${place} had a ${ROLE_LABEL[role]} account.`,
+    });
+    return total;
+  } catch (err) {
+    console.error('notifyWaiting failed:', err.message || err);
+    return 0;
+  }
 };
 
 /* College roles that already endorsed this proposal in this round */
@@ -192,6 +273,25 @@ const officeTrail = async (list, ids, names, roles) => {
   return out;
 };
 
+/* stage_vacant: true on a proposal waiting at a college step that nobody holds yet
+   (no active account for that role in the researcher's college/department) */
+const markVacant = async (list) => {
+  const open = list.filter(p => p.status === 'for_endorsement' && SCOPE[p.endorsement_stage]);
+  if (!open.length) return;
+  const owners = {};
+  const ids = [...new Set(open.map(p => p.user_id))];
+  const { data: us, error } = await supabase.from('users').select('user_id, college, department').in('user_id', ids);
+  if (error) throw error;
+  (us || []).forEach(u => { owners[u.user_id] = u; });
+  const memo = {};
+  for (const p of open) {
+    const owner = owners[p.user_id] || {};
+    const key = `${p.endorsement_stage}|${placeOf(p.endorsement_stage, owner)}`;
+    if (!(key in memo)) memo[key] = (await endorsersFor(p.endorsement_stage, owner)).length === 0;
+    p.stage_vacant = memo[key];
+  }
+};
+
 /* Adds to each proposal (best effort, never throws):
      endorsements     : [{ endorser_role, endorse_status, remarks, date, round, endorser_name }]
      returned_by_role : role of the person who returned it (when returned)
@@ -246,6 +346,8 @@ const attachTrail = async (proposals) => {
       (byProposal[pid] = byProposal[pid] || []).push(...items);
     });
 
+    await markVacant(list);
+
     list.forEach(p => {
       p.endorsements = byProposal[p.proposal_id] || [];
       if (p.returned_by) p.returned_by_role = roles[p.returned_by] || null;
@@ -260,4 +362,5 @@ const attachTrail = async (proposals) => {
 module.exports = {
   CHAIN, SCOPE, ROLE_LABEL, NOTE_MIN, NOTE_MAX,
   ownerOf, endorsersFor, nextStage, endorsedRoles, inScope, notifyIds, roundOf, attachTrail,
+  placeOf, alertVacant, vacantText, notifyWaiting,
 };

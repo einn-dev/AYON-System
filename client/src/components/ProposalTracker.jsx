@@ -1,7 +1,7 @@
 import React from 'react';
 import './ProposalTracker.css';
 import { ROLE_LABEL, statusLabel } from '../utils/terms';
-import { FaCheck, FaChevronDown, FaCircle, FaExclamation, FaMinus, FaXmark } from '../utils/icons';
+import { FaCheck, FaChevronDown, FaCircle, FaExclamation, FaMinus, FaXmark, FaTriangleExclamation } from '../utils/icons';
 import { dateText } from '../utils/dates';
 
 /* ─────────────────────────────────────────────────────────────
@@ -40,7 +40,7 @@ export const whereNow = (p) => {
   if (!p) return '';
   switch (p.status) {
     case 'draft':           return 'Not submitted yet';
-    case 'for_endorsement': return `Waiting for the ${ROLE_LABEL[p.endorsement_stage] || 'college'}`;
+    case 'for_endorsement': return `Waiting for the ${ROLE_LABEL[p.endorsement_stage] || 'college'}${p.stage_vacant ? ' (no account yet)' : ''}`;
     case 'submitted':       return 'With the MSIRC Special Assistant';
     case 'under_review':    return 'With the MSIRC Director';
     case 'endorsed':        return 'With VCRED for final approval';
@@ -132,12 +132,24 @@ const ProposalTracker = ({ proposal, showHistory = true, showReturn = true, comp
             title={`${s.label}: ${s.state === 'skip' ? 'not needed (no account or already past)' : s.state}`}>
             <span className="pt-dot">{MARK[s.state] || i + 1}</span>
             <span className="pt-label">{s.label}</span>
-            {NOTE[s.state] && <span className="pt-note">{NOTE[s.state]}</span>}
+            {NOTE[s.state] && <span className="pt-note">{s.state === 'now' && proposal.stage_vacant && i < 3 ? 'No Account Yet' : NOTE[s.state]}</span>}
             {s.state === 'rejected' && s.key !== 'decision' && <span className="pt-note">Rejected</span>}
           </li>
         ))}
       </ol>
       <div className="pt-legend"><span>College</span><span>Office</span></div>
+
+      {/* every college step is required: it waits for a role the college does not have in AYON yet */}
+      {proposal.status === 'for_endorsement' && proposal.stage_vacant && (
+        <div className="pt-vacant" role="status">
+          <FaTriangleExclamation aria-hidden="true" />
+          <span>
+            The {ROLE_LABEL[proposal.endorsement_stage] || 'college endorser'} step has no account in AYON yet for this
+            {proposal.endorsement_stage === 'chairperson' ? ' department' : ' college'}, so the submission is waiting there.
+            It moves on once the Administrator adds one. The Administrator has been told.
+          </span>
+        </div>
+      )}
 
       {showReturn && proposal.status === 'returned' && proposal.return_reason && (
         <div className="pt-return">

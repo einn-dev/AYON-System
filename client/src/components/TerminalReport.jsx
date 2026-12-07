@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   FaFileLines, FaXmark, FaCloudArrowUp, FaCheck, FaRotateLeft, FaFlagCheckered, FaCircleCheck, FaFilePdf, FaFileWord,
-  FaArrowRight, FaArrowLeft,
+  FaArrowRight, FaArrowLeft, FaTriangleExclamation,
 } from '../utils/icons';
+import './ProposalTracker.css';
 import InfoNotice from './InfoNotice';
 import API from '../services/authService';
 import { useAuth } from '../context/AuthContext';
@@ -154,6 +155,15 @@ export const ReportTracker = ({ report }) => {
     </ol>
   );
 };
+
+/* the report is waiting for a College Dean the college does not have in AYON yet */
+export const DeanVacantNote = ({ report }) => (report?.status === 'for_dean' && report.dean_vacant ? (
+  <div className="pt-vacant" role="status">
+    <FaTriangleExclamation aria-hidden="true" />
+    <span>Your college has no College Dean account in AYON yet, so the report is waiting there.
+      It moves on once the Administrator adds one. The Administrator has been told.</span>
+  </div>
+) : null);
 
 /* ── the cover form card, with Form view in a panel on the right ── */
 const ReportCard = ({ proposal, report }) => {
@@ -368,6 +378,7 @@ export const TerminalReportBox = ({ proposal }) => {
       {report && (
         <>
           <ReportTracker report={report} />
+          <DeanVacantNote report={report} />
           {report.status === 'returned' && (
             <div className="rs-returned"><strong>Returned by the {report.returned_by_label}</strong><small>{short(report.returned_at)}</small><p>{report.return_reason}</p>
               <small>After you fix and resubmit it, it starts again from the College Dean.</small></div>
