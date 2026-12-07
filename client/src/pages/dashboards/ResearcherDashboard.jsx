@@ -513,7 +513,9 @@ const MyProposals = ({ proposals: everything, onRefresh, kind = 'research' }) =>
                 )}
                 <p>{selected.return_reason || 'The office did not leave a written reason. Please check your Notifications, or contact MSIRC.'}</p>
                 <small style={{ marginTop: 8 }}>
-                  After you edit and resubmit, it starts again from the college level (College Chairperson, College Research Coordinator, College Dean) and then the office.
+                  {['special_assistant', 'msric_director', 'ovcred'].includes(selected.returned_by_role)
+                    ? 'After you edit and resubmit, it goes straight back to the MSIRC Special Assistant. Your college does not need to endorse it again.'
+                    : 'After you edit and resubmit, it starts again from the college level (College Chairperson, College Research Coordinator, College Dean) and then the office.'}
                 </small>
               </div>
             )}

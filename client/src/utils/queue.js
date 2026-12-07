@@ -13,7 +13,8 @@ const roundOf = (p) => Number(p?.round) || (Number(p?.revision_count) || 0) + 1;
 
 /* the forward steps of the current round: college endorsements and office signatures */
 const stepsNow = (p) => (p?.endorsements || [])
-  .filter((e) => Number(e.round || 1) === roundOf(p) && e.endorse_status === 'endorsed' && e.date);
+  .filter((e) => Number(e.round || 1) === roundOf(p) && e.date
+    && (e.endorse_status === 'endorsed' || (e.office && e.endorse_status === 'returned')));   // a return one level down restarts the wait
 
 export const waitingSince = (p) => {
   const times = [t(p?.submitted_at || p?.created_at), ...stepsNow(p).map((e) => t(e.date))].filter(Boolean);

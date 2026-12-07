@@ -3,7 +3,7 @@ import { OfficeExternalPage } from './ExternalShared';
 import { TerminalReportsPage } from '../../components/TerminalReport';
 import { FaFlagCheckered } from '../../utils/icons';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { WaitCell, AmountCell, DateCell, oldestFirst } from '../../components/QueueCells';
+import { WaitCell, AmountCell, DateCell, oldestFirst, SentBackTag } from '../../components/QueueCells';
 import { decisionAt } from '../../utils/queue';
 import NotFoundPanel from '../../components/NotFoundPanel';
 import Layout from '../../components/Layout';
@@ -125,7 +125,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
   const [remarks,  setRemarks]  = useState('');
   const [alert,    setAlert]    = useState(null);
   const [saving,   setSaving]   = useState(false);
-  const [returning, setReturning] = useState(null);   // the proposal being returned to the researcher
+  const [returning, setReturning] = useState(null);   // the proposal being returned to the MSIRC Special Assistant
   const [signReady, setSignReady] = useState(false);  // signature saved and the box ticked
   const [formCheck, setFormCheck] = useState(EMPTY_CHECK);   // the MSIRC Director's step on an MSIRC form
   const inQueue  = statusFilter === 'under_review';            // waiting for the Director
@@ -145,7 +145,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
     fallback: (id) => setViewId(Number(id)),
   });
 
-  /* send it back to the researcher; after they resubmit it starts again from the college */
+  /* send it back one level down (MSIRC Special Assistant) */
   const handleReturn = async (reason) => {
     const w = wordFor(returning);
     await API.patch(`/proposals/${returning.proposal_id}/status`, { status: 'returned', reason });
@@ -155,7 +155,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
     setReturning(null);
     setSelected(null);
     setRemarks('');
-    setAlert({ type: 'success', msg: `${w.P} returned to the researcher. After they resubmit, it starts again from the College Chairperson.` });
+    setAlert({ type: 'success', msg: `${w.P} returned to the MSIRC Special Assistant. They can validate it again or return it to the researcher.` });
     onRefresh();
   };
 
@@ -251,7 +251,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
                     <strong>{personName(p)}</strong>
                     <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.college || '—'}</div>
                   </td>
-                  <td style={{ maxWidth: 200 }}>{p.title}</td>
+                  <td style={{ maxWidth: 200 }}>{p.title}<SentBackTag p={p} /></td>
                   <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>
@@ -378,11 +378,11 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
                         {saving ? 'Processing…' : <><FaPaperPlane className="ic" />Endorse to VCRED</>}
                       </button>
 
-                      {/* Return to the researcher (a reason is required) */}
+                      {/* Return one level down, to the MSIRC Special Assistant (a reason is required) */}
                       <button className="btn btn-warning"
                         disabled={saving}
                         onClick={() => setReturning(selected)}>
-                        <FaRotateLeft className="ic" />Return to Researcher
+                        <FaRotateLeft className="ic" />Return to Special Assistant
                       </button>
 
                       {/* Reject */}
@@ -398,8 +398,8 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
                       border: '1px solid #fcd34d', fontSize: '0.8rem', color: '#92400e' }}>
                       <strong>Note:</strong> "Endorse to VCRED" forwards the {wordFor(selected).p} to VCRED
                       for final approval and places your signature on it. Only VCRED gives the final approval.
-                      "Return to Researcher" sends it back for changes; after resubmission it
-                      starts again from the College Chairperson. Returning or rejecting does not sign.
+                      "Return to Special Assistant" sends it back one level down, to the MSIRC Special
+                      Assistant, who checks it again or returns it to the researcher. Returning or rejecting does not sign.
                     </div>
                   </div>
                 </div>
@@ -431,6 +431,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
         <ReturnReasonModal
           title={returning.title}
           researcher={personName(returning)}
+          to="special_assistant"
           onConfirm={handleReturn}
           onClose={() => setReturning(null)} />
       )}

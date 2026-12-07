@@ -244,8 +244,14 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     const now = new Date().toISOString();
     /* the College Dean step is required: a college with no active College Dean account keeps
        the report waiting for the Dean (the Administrator is told), like a submission does */
-    const deans = await endorsersFor('college_dean', me);
-    const noDean = deans.length === 0;
+    /* returned by the MSIRC office (the Special Assistant): the College Dean already endorsed it,
+       so the fixed report goes straight back to the Special Assistant with the Dean's signature */
+    const officeReturn = old?.status === 'returned'
+      && [ROLE_LABEL.special_assistant, ROLE_LABEL.msric_director].includes(old.returned_by_label);
+    const deanSig = officeReturn ? asList(old.signatures).find((x) => x.role === 'college_dean') : null;
+    const toOffice = officeReturn && !!deanSig;
+    const deans = toOffice ? [] : await endorsersFor('college_dean', me);
+    const noDean = !toOffice && deans.length === 0;
     const stored = req.file ? await storeFile(req.file, p, old?.file_path ? (old.file_name || 'report') : null) : null;
     const leader = {
       role: 'researcher', signer_name: personName(me) || 'Project Leader',
@@ -257,10 +263,10 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     const row = {
       proposal_id: p.proposal_id,
       user_id:     req.user.user_id,
-      status:      'for_dean',
+      status:      toOffice ? 'for_validation' : 'for_dean',
       form_data:   f,
       ...(stored ? { file_path: stored.url, file_name: stored.name, file_size: req.file.size } : {}),
-      signatures:  [leader],                  // a resubmit starts the signing again
+      signatures:  toOffice ? [leader, deanSig] : [leader],   // a resubmit signs again (the Dean's stays after an office return)
       history,
       return_reason: null, returned_by_label: null, returned_at: null,
       submitted_at: now, updated_at: now,
@@ -290,7 +296,12 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
     }
     if (stored && old?.file_path && !oldKept) await removeFile(old.file_path);
 
-    if (noDean) {
+    if (toOffice) {
+      await notifyRole('special_assistant', {
+        proposal_id: p.proposal_id, notif_type: 'submission', title: 'Terminal Report Resubmitted',
+        message: `${personName(me) || 'A researcher'} fixed and resubmitted the Terminal Report for "${p.title}" that you returned. It is waiting for your validation.`,
+      });
+    } else if (noDean) {
       await alertVacant({ proposal_id: p.proposal_id, title: p.title, role: 'college_dean', owner: me, what: 'terminal report for' });
     } else {
       await notifyIds(deans, {
@@ -304,7 +315,9 @@ router.post('/proposals/:id/terminal-report', verifyToken, authorizeRoles('resea
       targetType: 'proposal', targetId: p.proposal_id, targetName: p.title,
     });
     return res.status(old ? 200 : 201).json({
-      message: noDean
+      message: toOffice
+        ? 'Terminal report resubmitted. It went straight back to the MSIRC Special Assistant; your College Dean does not need to endorse it again.'
+        : noDean
         ? `Terminal report submitted. It is waiting for your College Dean. ${vacantText('college_dean', me)}`
         : 'Terminal report submitted. It is now with your College Dean.',
     });
@@ -381,7 +394,13 @@ router.post('/terminal-reports/:id/decision', verifyToken, authorizeRoles(...OFF
     let signatures = asList(r.signatures);
     let patch;
 
-    if (decision === 'return') {
+    const down = decision === 'return' && req.user.role === 'msric_director';   // one level down
+    if (down) {
+      patch = {
+        status: 'for_validation',
+        history: [...history, { action: 'sent_back', label: 'Returned to the MSIRC Special Assistant', by, at: now, remarks }],
+      };
+    } else if (decision === 'return') {
       patch = {
         status: 'returned', return_reason: remarks, returned_by_label: ROLE_LABEL[req.user.role], returned_at: now,
         history: [...history, { action: 'returned', label: 'Returned', by, at: now, remarks }],
@@ -409,7 +428,12 @@ router.post('/terminal-reports/:id/decision', verifyToken, authorizeRoles(...OFF
     if (!saved || !saved.length) return res.status(409).json({ message: 'Someone already acted on this report. Please refresh.' });
 
     const title = p?.title || 'your research';
-    if (decision === 'return') {
+    if (down) {
+      await notifyRole('special_assistant', {
+        proposal_id: r.proposal_id, notif_type: 'review', title: 'Terminal Report Returned to You',
+        message: `The MSIRC Director returned the Terminal Report for "${title}" by ${personName(owner) || 'a researcher'} to you: ${remarks}`,
+      }, { exclude: [req.user.user_id] });
+    } else if (decision === 'return') {
       await notifyIds([r.user_id], {
         proposal_id: r.proposal_id, notif_type: 'review', title: 'Terminal Report Returned',
         message: `The ${ROLE_LABEL[req.user.role]} returned your Terminal Report for "${title}": ${remarks}`,
@@ -439,9 +463,13 @@ router.post('/terminal-reports/:id/decision', verifyToken, authorizeRoles(...OFF
     await logAudit(req, {
       action: decision === 'return' ? 'terminal_report_returned' : `terminal_report_${step.next}`,
       targetType: 'proposal', targetId: r.proposal_id, targetName: title,
-      details: remarks ? { remarks } : undefined,
+      details: decision === 'return' ? { remarks, to: down ? 'special_assistant' : 'researcher' } : (remarks ? { remarks } : undefined),
     });
-    return res.json({ message: decision === 'return' ? 'Returned to the researcher.' : `${step.done}.`, status: patch.status });
+    return res.json({
+      message: down ? 'Returned to the MSIRC Special Assistant.'
+        : decision === 'return' ? 'Returned to the researcher.' : `${step.done}.`,
+      status: patch.status,
+    });
   } catch (err) {
     return fail(res, err, 'decision');
   }

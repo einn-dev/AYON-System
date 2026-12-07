@@ -41,8 +41,8 @@ export const whereNow = (p) => {
   switch (p.status) {
     case 'draft':           return 'Not submitted yet';
     case 'for_endorsement': return `Waiting for the ${ROLE_LABEL[p.endorsement_stage] || 'college'}${p.stage_vacant ? ' (no account yet)' : ''}`;
-    case 'submitted':       return 'With the MSIRC Special Assistant';
-    case 'under_review':    return 'With the MSIRC Director';
+    case 'submitted':       return `With the MSIRC Special Assistant${p.sent_back ? ` (returned by the ${ROLE_LABEL[p.sent_back.by_role] || 'office'})` : ''}`;
+    case 'under_review':    return `With the MSIRC Director${p.sent_back ? ` (returned by ${ROLE_LABEL[p.sent_back.by_role] || 'VCRED'})` : ''}`;
     case 'endorsed':        return 'With VCRED for final approval';
     case 'returned':        return `Returned for revision${p.returned_by_role ? ` by the ${ROLE_LABEL[p.returned_by_role] || 'office'}` : ''}`;
     default:                return statusLabel(p.status);
@@ -61,8 +61,10 @@ export const stageLabel = (p) => {
 
 /* state of every step: done | now | todo | skip | returned | rejected | unreached */
 const buildSteps = (p) => {
-  const round   = roundOf(p);
-  const rows    = (p.endorsements || []).filter(e => !e.office && Number(e.round || 1) === round);   // the college steps
+  /* the college steps come from the round the college acted in: a resubmission after an
+     MSIRC office return goes straight back to the Special Assistant (college_round < round) */
+  const round   = Number(p.college_round) || roundOf(p);
+  const rows    = (p.endorsements || []).filter(e => !e.office && Number(e.round || 1) === round);
   const endorsedBy = (role) => rows.find(e => e.endorser_role === role && e.endorse_status === 'endorsed');
   const returnRow  = rows.find(e => e.endorse_status === 'returned');
   const stageIdx   = COLLEGE_CHAIN.indexOf(p.endorsement_stage);
@@ -151,12 +153,30 @@ const ProposalTracker = ({ proposal, showHistory = true, showReturn = true, comp
         </div>
       )}
 
+      {/* an office returned it one level down (VCRED -> Director, Director -> Special Assistant) */}
+      {proposal.sent_back && (
+        <div className="pt-return pt-sentback" role="status">
+          <b>Returned to the {proposal.status === 'submitted' ? 'MSIRC Special Assistant' : 'MSIRC Director'} by {proposal.sent_back.by_role === 'ovcred' ? 'VCRED' : `the ${ROLE_LABEL[proposal.sent_back.by_role] || 'office'}`}</b>
+          {proposal.sent_back.at && <small> · {fmt(proposal.sent_back.at)}</small>}
+          {proposal.sent_back.reason && <p>{proposal.sent_back.reason}</p>}
+          <small>
+            {proposal.status === 'submitted'
+              ? 'Validate and forward it again, or return it to the researcher.'
+              : 'Endorse it to VCRED again, or return it to the MSIRC Special Assistant.'}
+          </small>
+        </div>
+      )}
+
       {showReturn && proposal.status === 'returned' && proposal.return_reason && (
         <div className="pt-return">
           <b>Returned for Revision{proposal.returned_by_role ? ` by the ${ROLE_LABEL[proposal.returned_by_role] || 'office'}` : ''}</b>
           {proposal.returned_at && <small> · {fmt(proposal.returned_at)}</small>}
           <p>{proposal.return_reason}</p>
-          <small>After the researcher edits and resubmits, it starts again from the College Chairperson.</small>
+          <small>
+            {['special_assistant', 'msric_director', 'ovcred'].includes(proposal.returned_by_role)
+              ? 'After the researcher edits and resubmits, it goes straight back to the MSIRC Special Assistant.'
+              : 'After the researcher edits and resubmits, it starts again from the College Chairperson.'}
+          </small>
         </div>
       )}
 
@@ -180,7 +200,9 @@ const ProposalTracker = ({ proposal, showHistory = true, showReturn = true, comp
               <li key={e.endorsement_id || i}>
                 <span className="pt-hround">Round {Number(e.round || 1)}</span>
                 <span className={`pt-hact ${e.endorse_status === 'endorsed' ? 'ok' : 'back'}`}>
-                  {e.endorse_status === 'endorsed' ? (e.action_label || 'Endorsed') : e.endorse_status === 'returned' ? 'Returned' : 'Rejected'}
+                  {e.endorse_status === 'endorsed' ? (e.action_label || 'Endorsed')
+                    : e.endorse_status === 'returned' ? (e.office && e.returned_to && e.returned_to !== 'researcher' ? e.action_label : 'Returned to the Researcher')
+                    : 'Rejected'}
                 </span>
                 {' '}by {e.endorser_name ? `${e.endorser_name} ` : ''}({ROLE_LABEL[e.endorser_role] || e.endorser_role})
                 {e.date && <span className="pt-hdate"> · {fmt(e.date)}</span>}

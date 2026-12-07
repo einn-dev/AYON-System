@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { personName } from '../utils/names';
 import { budgetTotals, mooeGroups, PLAN_MONTHS, FINANCIAL, personContact } from '../utils/grantForms';
 import './OriginalForm.css';
+import { currentSignatures } from './Signature';
 
 /* ─────────────────────────────────────────────────────────────
    The filled-in MSIRC form, laid out like the original paper form.
@@ -512,8 +513,11 @@ const SpotForm = ({ ctx }) => {
 const useCtx = (proposal, sigs, me) => {
   const p = proposal || {};
   const round = roundOf(p);
-  const now = (sigs || []).filter((s) => Number(s.round || 1) === round);
-  const checks = (p.form_checks || []).filter((c) => Number(c.round || 1) === round);
+  /* the college lines may come from an earlier round (a resubmission after an MSIRC office
+     return skips the college); an office step returned one level down is signed again */
+  const now = currentSignatures(p, sigs || []);
+  const researcherSig = (sigs || []).filter((s) => s.signer_role === 'researcher' && Number(s.round || 1) === round);
+  const checks = p.form_checks || [];   // the server already picks the right round for each step
   const mine = me && Number(me.user_id) === Number(p.user_id);
   const who = p.first_name ? p : (mine ? me : (p.users || p));
   const check = (role) => checks.find((c) => c.role === role) || {};
@@ -521,7 +525,7 @@ const useCtx = (proposal, sigs, me) => {
     p, no: p.form_no, d: p.form_data || {}, title: p.title,
     name: personName(who), college: who.college || p.college, dept: who.department || p.department,
     email: who.email || p.email, phone: who.contact_number || p.contact_number,
-    sig: (role) => now.find((s) => s.signer_role === role) || null,
+    sig: (role) => (role === 'researcher' ? researcherSig : now).find((s) => s.signer_role === role) || null,
     ticked: (role, k) => (check(role).ticks || []).includes(k),
     ans: (role) => check(role).answers || {},
   };

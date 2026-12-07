@@ -648,4 +648,6 @@ div.loading::before {
 .q-wait { color: #4a3f42; font-weight: 600; }
 .q-late { color: #b3261e; font-weight: 700; }
 .q-since { font-size: 0.72rem; color: #796b6d; }
+.q-sentback { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+  background: #fff8e6; color: #7e6a11; border: 1px solid #e9d98a; }
 .q-none { color: #7b7173; }

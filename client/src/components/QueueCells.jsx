@@ -29,6 +29,14 @@ export const DateCell = ({ value }) => (
   <td style={{ color: '#616e80', whiteSpace: 'nowrap' }}>{value ? dateText(value) : '—'}</td>
 );
 
-/* oldest first, so the longest wait is on top */
+/* oldest first, so the longest wait is on top; anything an office returned to this queue
+   (one level down) comes before the rest */
 export const oldestFirst = (list) => [...list].sort((a, b) =>
-  (waitingSince(a)?.getTime() || 0) - (waitingSince(b)?.getTime() || 0));
+  (b.sent_back ? 1 : 0) - (a.sent_back ? 1 : 0)
+  || (waitingSince(a)?.getTime() || 0) - (waitingSince(b)?.getTime() || 0));
+/* "Returned by the MSIRC Director": an office returned it one level down to this queue */
+export const SentBackTag = ({ p }) => (p?.sent_back ? (
+  <div className="q-sentback" title={p.sent_back.reason || ''}>
+    Returned by the {{ msric_director: 'MSIRC Director', ovcred: 'VCRED' }[p.sent_back.by_role] || 'office'}
+  </div>
+) : null);

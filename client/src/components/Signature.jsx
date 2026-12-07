@@ -579,14 +579,33 @@ const lineStates = (p, sigs) => {
 };
 const LINE_LABEL = { researcher: 'Project Leader' };
 
+/* The signatures that still count on this round's lines:
+     college lines  the round the college acted in (a resubmission after an MSIRC office
+                    return goes straight to the Special Assistant and keeps those signatures)
+     office lines   this round, minus any signed before an office returned it one level down
+                    (VCRED -> Director, Director -> Special Assistant): that step is signed again */
+export const currentSignatures = (p, sigs) => {
+  const round = roundOf(p);
+  const cr    = Number(p.college_round) || round;
+  const voids = (p.endorsements || []).filter(e => e.office && e.endorse_status === 'returned'
+    && Number(e.round || 1) === round && e.returned_to && e.returned_to !== 'researcher' && e.date);
+  const voided = (s) => voids.some(v => LINE_ORDER.indexOf(s.signer_role) >= LINE_ORDER.indexOf(v.returned_to)
+    && String(s.signed_at || '') < String(v.date));
+  const list = (sigs || []).filter(s => (LINE_ORDER.indexOf(s.signer_role) >= 0 && LINE_ORDER.indexOf(s.signer_role) < 3)
+    ? Number(s.round) === cr
+    : Number(s.round) === round && !voided(s));
+  /* the newest signature of each role first */
+  return [...list].sort((a, b) => String(b.signed_at || '').localeCompare(String(a.signed_at || '')));
+};
+
 const officeLines = (p, sigs) => {
   const round = roundOf(p);
-  const now   = sigs.filter(s => Number(s.round) === round);
+  const now   = currentSignatures(p, sigs);
   const holder = p.status === 'for_endorsement' ? p.endorsement_stage : OFFICE_HOLDER[p.status] || null;
   const holderIdx = holder ? LINE_ORDER.indexOf(holder) : -1;
   const done  = p.status === 'approved' || p.status === 'rejected';
   const endorsedNoSig = (role) => (p.endorsements || []).some(e =>
-    Number(e.round || 1) === round && e.endorser_role === role && e.endorse_status === 'endorsed');
+    Number(e.round || 1) === (Number(p.college_round) || round) && e.endorser_role === role && e.endorse_status === 'endorsed');
   const directorApprovedOnly = now.some(s => s.signer_role === 'msric_director' && s.action === 'approve');
 
   return LINE_ORDER.map((role, i) => {
@@ -629,7 +648,9 @@ export const ProposalSignatures = ({ proposal }) => {
 
   const round = roundOf(proposal);
   const lines = lineStates(proposal, sigs);
-  const older = sigs.filter(s => Number(s.round) < round);
+  const cr    = Number(proposal.college_round) || round;   // the college lines may come from an earlier round
+  const older = sigs.filter(s => Number(s.round) < round
+    && !(Number(s.round) === cr && LINE_ORDER.indexOf(s.signer_role) >= 0 && LINE_ORDER.indexOf(s.signer_role) < 3));
 
   return (
     <div className="sig-lines-wrap">

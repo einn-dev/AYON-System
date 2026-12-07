@@ -25,8 +25,10 @@ import { usePaged } from './Pager';
      Route: College Dean (endorses and signs) → MSIRC Special Assistant (checks)
             → MSIRC Director (accepts). Accepted: the research is Completed and
             the report is added to its Research Repository entry.
-     Any step can return it with a reason; the researcher fixes it and it starts
-     again from the College Dean.
+     Returns go one level down: the MSIRC Director returns it to the MSIRC Special
+     Assistant; the Special Assistant or the College Dean returns it to the researcher.
+     Returned by the College Dean, it starts again from the Dean; returned by the
+     Special Assistant, it goes straight back to the Special Assistant.
    ───────────────────────────────────────────────────────────── */
 
 export const TR_STEPS = [
@@ -156,6 +158,22 @@ export const ReportTracker = ({ report }) => {
   );
 };
 
+/* the MSIRC Director returned it to the MSIRC Special Assistant (one level down) */
+const sentBackOf = (report) => {
+  const last = (report?.history || [])[(report?.history || []).length - 1];
+  return report?.status === 'for_validation' && last?.action === 'sent_back' ? last : null;
+};
+export const SentBackNote = ({ report }) => {
+  const h = sentBackOf(report);
+  return h ? (
+    <div className="pt-return" role="status">
+      <b>Returned to the MSIRC Special Assistant by the MSIRC Director</b>{h.at && <small> · {short(h.at)}</small>}
+      {h.remarks && <p>{h.remarks}</p>}
+      <small>Forward it to the MSIRC Director again, or return it to the researcher.</small>
+    </div>
+  ) : null;
+};
+
 /* the report is waiting for a College Dean the college does not have in AYON yet */
 export const DeanVacantNote = ({ report }) => (report?.status === 'for_dean' && report.dean_vacant ? (
   <div className="pt-vacant" role="status">
@@ -219,7 +237,7 @@ const History = ({ report }) => (report.history?.length ? (
     <ul>
       {report.history.map((h, i) => (
         <li key={i}>
-          <b className={h.action === 'returned' ? 'bad' : ''}>{h.label}</b>{h.by ? <> by {h.by}</> : null} · {short(h.at)}
+          <b className={h.action === 'returned' || h.action === 'sent_back' ? 'bad' : ''}>{h.action === 'returned' ? 'Returned to the Researcher' : h.label}</b>{h.by ? <> by {h.by}</> : null} · {short(h.at)}
           {h.remarks && <q>{h.remarks}</q>}
         </li>
       ))}
@@ -381,7 +399,9 @@ export const TerminalReportBox = ({ proposal }) => {
           <DeanVacantNote report={report} />
           {report.status === 'returned' && (
             <div className="rs-returned"><strong>Returned by the {report.returned_by_label}</strong><small>{short(report.returned_at)}</small><p>{report.return_reason}</p>
-              <small>After you fix and resubmit it, it starts again from the College Dean.</small></div>
+              <small>{report.returned_by_label === 'College Dean'
+                ? 'After you fix and resubmit it, it starts again from the College Dean.'
+                : 'After you fix and resubmit it, it goes straight back to the MSIRC Special Assistant.'}</small></div>
           )}
           {report.status === 'accepted' && (
             <div className="tr-done"><FaCircleCheck /> Accepted by the MSIRC Director on {short(report.decided_at)}. Your research is now <b>Completed</b> and the report is in the Research Repository.</div>
@@ -595,7 +615,9 @@ export const TerminalReportsPage = () => {
     setBusy(decision); setErr('');
     try {
       await API.post(`/terminal-reports/${sel.report_id}/decision`, { decision, remarks: note.trim(), ...(A.sign && decision !== 'return' ? { attest: true } : {}) });
-      setMsg({ type: 'success', text: decision === 'return' ? 'Returned to the researcher.' : `${A.done}: “${sel.title}”.` });
+      setMsg({ type: 'success', text: decision === 'return'
+        ? (role === 'msric_director' ? 'Returned to the MSIRC Special Assistant.' : 'Returned to the researcher.')
+        : `${A.done}: “${sel.title}”.` });
       setSel(null); load();
     } catch (e) {
       setErr(e.response?.data?.message || 'Could not save. Please try again.');
@@ -620,7 +642,7 @@ export const TerminalReportsPage = () => {
             <tbody>
               {pager.rows.map((r) => (
                 <tr key={r.report_id}>
-                  <td><b>{r.title}</b></td>
+                  <td><b>{r.title}</b>{sentBackOf(r) && <div className="q-sentback">Returned by the MSIRC Director</div>}</td>
                   <td>{personName(r) || '—'}<br /><small className="tr-muted">{r.college}</small></td>
                   <td>{short(r.submitted_at)}</td>
                   <td><span className={`badge ${r.status === 'accepted' ? 'badge-green' : r.status === 'returned' ? 'badge-red' : 'badge-amber'}`}>{TR_STATUS[r.status]}</span></td>
@@ -647,6 +669,7 @@ export const TerminalReportsPage = () => {
               <button type="button" className="btn-close tr-x" onClick={() => setSel(null)} aria-label="Close" data-dialog-close><FaXmark /></button>
             </div>
             <ReportTracker report={sel} />
+            <SentBackNote report={sel} />
             <ReportCard proposal={sel} report={sel} />
             <ReportFile report={sel} />
             <History report={sel} />
@@ -658,7 +681,7 @@ export const TerminalReportsPage = () => {
                 {A.sign && <SignConfirm key={sel.report_id} onReady={setSignReady} verb="endorse" noun="terminal report" disabled={!!busy} />}
                 {err && <div className="alert alert-error" role="alert">{err}</div>}
                 <div className="modal-footer">
-                  <button type="button" className="btn btn-warning" disabled={!!busy} onClick={() => act('return')}>{busy === 'return' ? 'Returning…' : 'Return to Researcher'}</button>
+                  <button type="button" className="btn btn-warning" disabled={!!busy} onClick={() => act('return')}>{busy === 'return' ? 'Returning…' : role === 'msric_director' ? 'Return to Special Assistant' : 'Return to Researcher'}</button>
                   <button type="button" className="btn btn-success" disabled={!!busy} onClick={() => act('approve')}>{busy === 'approve' ? 'Saving…' : A.verb}</button>
                 </div>
               </div>

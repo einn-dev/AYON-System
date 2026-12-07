@@ -611,11 +611,17 @@ const getProposalById = async (req, res) => {
 };
 
 /* ── Whose desk, and what each office may do there ──
-   MSIRC Special Assistant: For Validation (submitted)    → validate (under_review) or return
-   MSIRC Director:          For Review (under_review)     → endorse to VCRED (endorsed), return or reject
-   VCRED:                   For Final Approval (endorsed) → approve, return or reject
+   MSIRC Special Assistant: For Validation (submitted)    → validate (under_review) or return to the researcher
+   MSIRC Director:          For Review (under_review)     → endorse to VCRED (endorsed), return to the
+                                                            Special Assistant, or reject
+   VCRED:                   For Final Approval (endorsed) → approve, return to the Director, or reject
    Returns [httpStatus, body] when the change is not allowed, otherwise null. */
 const OFFICE_DESK = { special_assistant: 'submitted', msric_director: 'under_review', ovcred: 'endorsed' };
+/* a return goes one level down (the Special Assistant returns it to the researcher) */
+const RETURN_TO = {
+  msric_director: { role: 'special_assistant', status: 'submitted' },
+  ovcred:         { role: 'msric_director',    status: 'under_review' },
+};
 const OFFICE_MAY  = {
   special_assistant: ['under_review', 'returned'],
   msric_director:    ['endorsed', 'returned', 'rejected'],
@@ -719,6 +725,42 @@ const updateProposalStatus = async (req, res) => {
       }
 
       const now = new Date().toISOString();
+
+      /* one level down: VCRED returns it to the MSIRC Director, the MSIRC Director to the
+         MSIRC Special Assistant. Only the Special Assistant returns it to the researcher. */
+      const down = RETURN_TO[req.user.role];
+      if (down) {
+        const { data: moved, error: mvErr } = await supabase
+          .from('research_proposals')
+          .update({ status: down.status, updated_at: now })
+          .eq('proposal_id', id)
+          .eq('status', proposal.status)
+          .select('proposal_id');
+        if (mvErr) throw mvErr;
+        if (!moved || !moved.length) {
+          return res.status(409).json({ message: 'This proposal was just handled. Please reload the page.', code: 'ALREADY_HANDLED' });
+        }
+        const { data: owner } = await supabase
+          .from('users').select('first_name, middle_name, last_name').eq('user_id', proposal.user_id).maybeSingle();
+        const by = fullName(owner) || 'a researcher';
+        await notifyRole(down.role, {
+          proposal_id: parseInt(id), notif_type: 'review',
+          title:   `${wordFor(proposal).P} returned to you`,
+          message: `${req.user.role === 'ovcred' ? 'VCRED' : `The ${ROLE_LABEL[req.user.role]}`} returned "${proposal.title}" by ${by} to you. Reason: ${reason}`,
+        }, { exclude: [req.user.user_id] });
+        await logAudit(req, {
+          action:     'proposal_returned',
+          targetType: 'proposal',
+          targetId:   id,
+          targetName: proposal.title,
+          details:    { from: proposal.status, to: down.role, reason },
+        });
+        return res.status(200).json({
+          message: `${wordFor(proposal).P} returned to the ${ROLE_LABEL[down.role]}.`,
+          status: down.status, returned_to: down.role,
+        });
+      }
+
       const { error } = await withOptionalColumns(
         (payload) => supabase.from('research_proposals').update(payload).eq('proposal_id', id),
         { status, updated_at: now },
@@ -739,10 +781,13 @@ const updateProposalStatus = async (req, res) => {
         targetType: 'proposal',
         targetId:   id,
         targetName: proposal.title,
-        details:    { from: proposal.status, reason },
+        details:    { from: proposal.status, to: 'researcher', reason },
       });
 
-      return res.status(200).json({ message: `${wordFor(proposal).P} returned to the researcher.` });
+      return res.status(200).json({
+        message: `${wordFor(proposal).P} returned to the researcher. When they resubmit, it comes back to the MSIRC Special Assistant.`,
+        status, returned_to: 'researcher',
+      });
     }
 
     /* only VCRED gives the final approval: the MSIRC Director endorses, returns or rejects */
@@ -982,9 +1027,16 @@ const resubmitProposal = async (req, res) => {
     const now      = new Date().toISOString();
     const revision = (Number(proposal.revision_count) || 0) + 1;
 
-    /* a resubmission starts again from the first college step (a new round) */
+    /* a new round. Returned by the college: it starts again from the first college step.
+       Returned by the MSIRC Special Assistant (the office): the college already endorsed it,
+       so it goes straight back to the Special Assistant. */
     const owner = await ownerOf(proposal.user_id);
-    const stage = await nextStage(owner);
+    let byOffice = false;
+    if (proposal.returned_by) {
+      const { data: rr } = await supabase.from('user_roles').select('role_type').eq('user_id', proposal.returned_by).maybeSingle();
+      byOffice = OFFICE_ROLES.includes(rr?.role_type);
+    }
+    const stage = byOffice ? null : await nextStage(owner);
     const base  = { status: stage ? 'for_endorsement' : 'submitted', updated_at: now };
     if (titleChanged) base.title       = titleIn;
     if (descChanged)  base.description = descIn;
@@ -1033,7 +1085,7 @@ const resubmitProposal = async (req, res) => {
       message:     stage
         ? `Your revised ${wordFor(proposal).p} "${finalTitle}" starts again from the college level. It is now with the ${ROLE_LABEL[stage.role]} for endorsement.`
           + (stage.vacant ? ` ${vacantText(stage.role, owner)}` : '')
-        : `Your revised ${wordFor(proposal).p} "${finalTitle}" is back with MSIRC for validation.`,
+        : `Your revised ${wordFor(proposal).p} "${finalTitle}" went straight back to the MSIRC Special Assistant. The college does not need to endorse it again.`,
     }];
     const { error: nErr } = await supabase.from('notifications').insert(notes);
     if (nErr) console.error('resubmit notification failed:', nErr.message || nErr);
@@ -1076,7 +1128,7 @@ const resubmitProposal = async (req, res) => {
       message:        stage
         ? `${wordFor(proposal).P} resubmitted. It starts again from the college level and is now with the ${ROLE_LABEL[stage.role]}.`
           + (stage.vacant ? ` ${vacantText(stage.role, owner)}` : '')
-        : `${wordFor(proposal).P} resubmitted. It is back in the MSIRC Special Assistant's queue.`,
+        : `${wordFor(proposal).P} resubmitted. It went straight back to the MSIRC Special Assistant; your college does not need to endorse it again.`,
       status:         stage ? 'for_endorsement' : 'submitted',
       endorsement_stage: stage ? stage.role : null,
       revision_count: revision,

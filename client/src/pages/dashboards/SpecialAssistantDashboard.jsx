@@ -4,7 +4,7 @@ import RepositoryBrowser from '../../components/RepositoryBrowser';
 import { TerminalReportsPage } from '../../components/TerminalReport';
 import { FaFlagCheckered } from '../../utils/icons';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { WaitCell, AmountCell, DateCell, oldestFirst } from '../../components/QueueCells';
+import { WaitCell, AmountCell, DateCell, oldestFirst, SentBackTag } from '../../components/QueueCells';
 import { actedOn } from '../../utils/queue';
 import NotFoundPanel from '../../components/NotFoundPanel';
 import Layout from '../../components/Layout';
@@ -149,7 +149,7 @@ const Submissions = ({ proposals, onRefresh }) => {
   const confirmReturn = async (reason) => {
     await API.patch(`/proposals/${returning.id}/status`, { status: 'returned', reason });
     setReturning(null);
-    setAlert({ type: 'success', msg: 'The proposal was returned to the researcher with your reason.' });
+    setAlert({ type: 'success', msg: 'The proposal was returned to the researcher with your reason. When they resubmit, it comes straight back to you.' });
     onRefresh();
   };
 
@@ -328,7 +328,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
         status: 'returned',
         reason: remarks.trim(),
       });
-      setAlert({ type: 'success', msg: 'The proposal was returned to the researcher with your remarks as the reason.' });
+      setAlert({ type: 'success', msg: 'The proposal was returned to the researcher with your remarks as the reason. When they resubmit, it comes straight back to you.' });
       setSelected(null);
       onRefresh();
     } catch (err) {
@@ -378,7 +378,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
                     <strong>{personName(p)}</strong>
                     <div style={{ fontSize: '0.75rem', color: '#616e80' }}>{p.department || '—'}</div>
                   </td>
-                  <td>{p.title}</td>
+                  <td>{p.title}<SentBackTag p={p} /></td>
                   <td style={{ fontSize: '0.8rem', color: '#616e80' }}>
                     {PROPOSAL_TYPES[p.proposal_type] || p.proposal_type}
                   </td>

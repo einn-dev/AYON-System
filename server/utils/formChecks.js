@@ -1,5 +1,5 @@
 const supabase = require('../config/supabase');
-const { roundOf } = require('./endorsementChain');
+const { roundOf, collegeRoundOf, COLLEGE_ROLES } = require('./endorsementChain');
 const { fullName } = require('./roleNotify');
 const {
   GRANT_FORMS, FORMS_OF_TYPE, formOf, stepOf, fieldsProblem, titleProblem, stepProblem, cleanFields, cleanStep,
@@ -74,16 +74,26 @@ const saveStep = async (proposal, role, user, value) => {
   }
 };
 
-/* adds form_checks (this round's) to each row that follows a form */
+/* adds form_checks to each row that follows a form: the college steps from the round the
+   college acted in (a resubmission after an office return skips the college), the rest from
+   this round */
 const attachFormChecks = async (rows) => {
   const list = (rows || []).filter((r) => r && formOf(r));
   if (!list.length) return rows;
   try {
+    const ids = list.map((r) => r.proposal_id);
     const { data } = await supabase.from('proposal_form_checks')
       .select('proposal_id, round, role, signer_name, ticks, answers, created_at')
-      .in('proposal_id', list.map((r) => r.proposal_id));
+      .in('proposal_id', ids);
+    let endo = null;
+    if (list.some((r) => r.college_round === undefined)) {
+      const { data: e } = await supabase.from('endorsements').select('proposal_id, endorser_role, round').in('proposal_id', ids);
+      endo = e || [];
+    }
     list.forEach((r) => {
-      r.form_checks = (data || []).filter((c) => Number(c.proposal_id) === Number(r.proposal_id) && Number(c.round) === roundOf(r));
+      const cr = r.college_round !== undefined ? r.college_round : collegeRoundOf(r, endo);
+      r.form_checks = (data || []).filter((c) => Number(c.proposal_id) === Number(r.proposal_id)
+        && Number(c.round) === (COLLEGE_ROLES.includes(c.role) ? cr : roundOf(r)));
     });
   } catch (err) {
     console.error('attachFormChecks error:', err);

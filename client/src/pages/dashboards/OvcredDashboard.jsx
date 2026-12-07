@@ -119,7 +119,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
   const [remarks,  setRemarks]  = useState('');
   const [alert,    setAlert]    = useState(null);
   const [saving,   setSaving]   = useState(false);
-  const [returning, setReturning] = useState(null);   // the proposal being returned to the researcher
+  const [returning, setReturning] = useState(null);   // the proposal being returned to the MSIRC Director
   const [signReady, setSignReady] = useState(false);  // signature saved and the box ticked
   const endorsed = oldestFirst(proposals.filter(p => p.status === 'endorsed'));   // longest wait first
   const pager = usePaged(endorsed);   // 10 rows a page, Previous / Next under the table
@@ -135,7 +135,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
     fallback: (id) => setViewId(Number(id)),
   });
 
-  /* send it back to the researcher; after they resubmit it starts again from the college */
+  /* send it back one level down (MSIRC Director) */
   const handleReturn = async (reason) => {
     const w = wordFor(returning);
     await API.patch(`/proposals/${returning.proposal_id}/status`, { status: 'returned', reason });
@@ -145,7 +145,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
     setReturning(null);
     setSelected(null);
     setRemarks('');
-    setAlert({ type: 'success', msg: `${w.P} returned to the researcher. After they resubmit, it starts again from the College Chairperson.` });
+    setAlert({ type: 'success', msg: `${w.P} returned to the MSIRC Director. They can endorse it to VCRED again or return it to the MSIRC Special Assistant.` });
     onRefresh();
   };
 
@@ -350,7 +350,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
                     <button className="btn btn-outline"
                       disabled={saving}
                       onClick={() => setReturning(selected)}>
-                      <FaRotateLeft className="ic" />Return to Researcher
+                      <FaRotateLeft className="ic" />Return to Director
                     </button>
                     <button className="btn btn-danger"
                       disabled={saving}
@@ -377,6 +377,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
         <ReturnReasonModal
           title={returning.title}
           researcher={personName(returning)}
+          to="msric_director"
           onConfirm={handleReturn}
           onClose={() => setReturning(null)} />
       )}

@@ -236,9 +236,11 @@ const officeTrail = async (list, ids, names, roles) => {
       if (r.action !== 'proposal_returned' || !OFFICE_ROLES.includes(r.actor_role)) return;
       if (d.stage || d.from === 'for_endorsement') return;          // a college return: already in the endorsements
       (returnTimes[r.target_id] = returnTimes[r.target_id] || []).push(Date.parse(r.created_at));
+      const to = OFFICE_ROLES.includes(d.to) ? d.to : 'researcher';
       add(r.target_id, {
         endorsement_id: `a${r.audit_id}`, endorser_role: r.actor_role, endorse_status: 'returned',
-        action_label: null, remarks: d.reason || null, date: r.created_at,
+        returned_to: to, action_label: to === 'researcher' ? null : `Returned to the ${ROLE_LABEL[to]}`,
+        remarks: d.reason || null, date: r.created_at,
         round: 1 + (resubmits[r.target_id] || []).filter(t => t < r.created_at).length,
         endorser_name: r.actor_name || null,
       });
@@ -255,7 +257,7 @@ const officeTrail = async (list, ids, names, roles) => {
       if (!(returnTimes[p.proposal_id] || []).some(x => Math.abs(x - t) < 60000)) {
         add(p.proposal_id, {
           endorsement_id: `r${p.proposal_id}`, endorser_role: retRole, endorse_status: 'returned',
-          action_label: null, remarks: p.return_reason || null, date: p.returned_at,
+          returned_to: 'researcher', action_label: null, remarks: p.return_reason || null, date: p.returned_at,
           round: p.round, endorser_name: names[p.returned_by] || null,
         });
       }
@@ -271,6 +273,36 @@ const officeTrail = async (list, ids, names, roles) => {
     }
   });
   return out;
+};
+
+/* ── Which round the college endorsements belong to ──
+   A resubmission after an MSIRC office return goes straight back to the MSIRC Special Assistant,
+   so that round has no college endorsements: the college part comes from the last round the
+   college acted in. A proposal still at the college (or a draft) always uses its own round. */
+const COLLEGE_ROLES = ['chairperson', 'research_coordinator', 'college_dean'];
+const collegeRoundOf = (p, rows) => {
+  const round = roundOf(p);
+  if (['draft', 'for_endorsement'].includes(p.status)) return round;
+  const rounds = (rows || [])
+    .filter(r => Number(r.proposal_id) === Number(p.proposal_id) && COLLEGE_ROLES.includes(r.endorser_role))
+    .map(r => Number(r.round) || 1)
+    .filter(r => r <= round);
+  return rounds.length ? Math.max(...rounds) : round;
+};
+
+/* sent_back: { by_role, reason, at } when an office returned the proposal one level down
+   (VCRED -> MSIRC Director, MSIRC Director -> MSIRC Special Assistant) and the office that has it
+   now has not acted on it again yet */
+const DESK_OF = { submitted: 'special_assistant', under_review: 'msric_director', endorsed: 'ovcred' };
+const markSentBack = (p) => {
+  const desk = DESK_OF[p.status];
+  if (!desk) return;
+  const round = roundOf(p);
+  const office = (p.endorsements || []).filter(e => e.office && Number(e.round || 1) === round && e.date);
+  const last = office.sort((a, b) => String(a.date).localeCompare(String(b.date))).pop();
+  if (last && last.endorse_status === 'returned' && last.returned_to === desk) {
+    p.sent_back = { by_role: last.endorser_role, by_name: last.endorser_name || null, reason: last.remarks || '', at: last.date };
+  }
 };
 
 /* stage_vacant: true on a proposal waiting at a college step that nobody holds yet
@@ -350,8 +382,10 @@ const attachTrail = async (proposals) => {
 
     list.forEach(p => {
       p.endorsements = byProposal[p.proposal_id] || [];
+      p.college_round = collegeRoundOf(p, rows);
       if (p.returned_by) p.returned_by_role = roles[p.returned_by] || null;
       if (p.decided_by) p.decided_by_role = roles[p.decided_by] || null;
+      markSentBack(p);
     });
   } catch (err) {
     console.error('attachTrail failed:', err.message || err);
@@ -361,6 +395,6 @@ const attachTrail = async (proposals) => {
 
 module.exports = {
   CHAIN, SCOPE, ROLE_LABEL, NOTE_MIN, NOTE_MAX,
-  ownerOf, endorsersFor, nextStage, endorsedRoles, inScope, notifyIds, roundOf, attachTrail,
+  ownerOf, endorsersFor, nextStage, endorsedRoles, inScope, notifyIds, roundOf, attachTrail, collegeRoundOf, COLLEGE_ROLES,
   placeOf, alertVacant, vacantText, notifyWaiting,
 };
