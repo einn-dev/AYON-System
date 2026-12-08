@@ -770,7 +770,7 @@ const getEmailLogs = async (req, res) => {
     let query = supabase
       .from('email_logs')
       .select('email_id, recipient_email, subject, status, sent_at, created_at, error_message, email_type', { count: 'exact' })
-      .order('email_id', { ascending: false });
+      .order('created_at', { ascending: false });
 
     if (['sent', 'failed', 'pending'].includes(status)) query = query.eq('status', status);
     if (type) query = query.eq('email_type', String(type).slice(0, 30));
