@@ -5,7 +5,7 @@ import { FaArrowLeft, FaCheck, FaRotateLeft } from '../utils/icons';
 import { STATUS_BADGE, statusLabel, TYPE_LABEL, ROLE_LABEL, wordFor } from '../utils/terms';
 import { SignConfirm, ProposalSignatures } from './Signature';
 import { ProposalFiles } from './ProposalFiles';
-import { WaitCell } from './QueueCells';
+import { WaitCell, newestFirst } from './QueueCells';
 import RecordDetails from './RecordDetails';
 import { useOpenHighlight } from './OpenHighlight';
 import { personName } from '../utils/names';
@@ -101,7 +101,7 @@ export const EndorsementQueue = ({ proposals, role, onRefresh }) => {
   const [signReady,  setSignReady]  = useState(false);   // signature saved and the box ticked
   const [formCheck,  setFormCheck]  = useState(EMPTY_CHECK);   // this step of the MSIRC form (Grants and Incentives)
 
-  const queue = proposals.filter(p => isMyTurn(p, role));
+  const queue = newestFirst(proposals.filter(p => isMyTurn(p, role)));   // latest arrival first
   const pager = usePaged(queue);   // 10 rows a page, Previous / Next under the table
   const clean = note.trim();
   const noteOk = clean.length >= NOTE_MIN && clean.length <= NOTE_MAX;   // enough to return

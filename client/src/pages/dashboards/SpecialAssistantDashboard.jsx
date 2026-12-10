@@ -4,7 +4,7 @@ import RepositoryBrowser from '../../components/RepositoryBrowser';
 import { TerminalReportsPage } from '../../components/TerminalReport';
 import { FaFlagCheckered } from '../../utils/icons';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { WaitCell, AmountCell, DateCell, oldestFirst, SentBackTag } from '../../components/QueueCells';
+import { WaitCell, AmountCell, DateCell, newestFirst, SentBackTag } from '../../components/QueueCells';
 import { actedOn } from '../../utils/queue';
 import NotFoundPanel from '../../components/NotFoundPanel';
 import Layout from '../../components/Layout';
@@ -253,7 +253,7 @@ const ValidateDocuments = ({ proposals, onRefresh }) => {
   const [signReady,  setSignReady]  = useState(false);   // signature saved and the box ticked
   const [formCheck,  setFormCheck]  = useState(EMPTY_CHECK);   // the MSIRC Special Assistant's step on an MSIRC form
 
-  const pending = oldestFirst(proposals.filter(p => p.status === 'submitted'));   // longest wait first
+  const pending = newestFirst(proposals.filter(p => p.status === 'submitted'));   // latest arrival first
   const pager = usePaged(pending);   // 10 rows a page, Previous / Next under the table
   /* opened from a notification: its validation screen when it is waiting, otherwise read-only */
   const [viewId, setViewId] = useState(null);

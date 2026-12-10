@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { OfficeExternalPage } from './ExternalShared';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { WaitCell, AmountCell, DateCell, oldestFirst } from '../../components/QueueCells';
+import { WaitCell, AmountCell, DateCell, newestFirst } from '../../components/QueueCells';
 import { decisionAt } from '../../utils/queue';
 import NotFoundPanel from '../../components/NotFoundPanel';
 import Layout from '../../components/Layout';
@@ -121,7 +121,7 @@ const ForApproval = ({ proposals, onRefresh }) => {
   const [saving,   setSaving]   = useState(false);
   const [returning, setReturning] = useState(null);   // the proposal being returned to the MSIRC Director
   const [signReady, setSignReady] = useState(false);  // signature saved and the box ticked
-  const endorsed = oldestFirst(proposals.filter(p => p.status === 'endorsed'));   // longest wait first
+  const endorsed = newestFirst(proposals.filter(p => p.status === 'endorsed'));   // latest arrival first
   const pager = usePaged(endorsed);   // 10 rows a page, Previous / Next under the table
   /* opened from a notification: its approval screen when it waits for you, otherwise read-only */
   const [viewId, setViewId] = useState(null);

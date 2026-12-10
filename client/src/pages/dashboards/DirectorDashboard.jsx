@@ -3,7 +3,7 @@ import { OfficeExternalPage } from './ExternalShared';
 import { TerminalReportsPage } from '../../components/TerminalReport';
 import { FaFlagCheckered } from '../../utils/icons';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { WaitCell, AmountCell, DateCell, oldestFirst, SentBackTag } from '../../components/QueueCells';
+import { WaitCell, AmountCell, DateCell, newestFirst, SentBackTag } from '../../components/QueueCells';
 import { decisionAt } from '../../utils/queue';
 import NotFoundPanel from '../../components/NotFoundPanel';
 import Layout from '../../components/Layout';
@@ -129,7 +129,7 @@ const ProposalTable = ({ proposals, statusFilter, onRefresh }) => {
   const [signReady, setSignReady] = useState(false);  // signature saved and the box ticked
   const [formCheck, setFormCheck] = useState(EMPTY_CHECK);   // the MSIRC Director's step on an MSIRC form
   const inQueue  = statusFilter === 'under_review';            // waiting for the Director
-  const filtered = inQueue ? oldestFirst(proposals.filter(p => p.status === statusFilter))
+  const filtered = inQueue ? newestFirst(proposals.filter(p => p.status === statusFilter))
     : proposals.filter(p => p.status === statusFilter);
   const dateHead = { approved: 'Date Approved', rejected: 'Date Rejected', endorsed: 'Date Endorsed' }[statusFilter] || 'Date';
   const pager = usePaged(filtered);   // 10 rows a page, Previous / Next under the table
