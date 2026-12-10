@@ -16,7 +16,8 @@ import '../../components/Resubmit.css';
 import '../../components/ProposalFiles.css';
 import ProposalTracker, { whereNow } from '../../components/ProposalTracker';
 import { ProposalSignatures, SignConfirm } from '../../components/Signature';
-import { ProposalFiles, FileButtons, DocumentsEditor, docsFromFiles, docsProblem, appendDocs, docsSummary } from '../../components/ProposalFiles';
+import { ProposalFiles, FileButtons, DocumentsEditor, docsFromFiles, docsProblem, appendDocs, docsSummary, MAIN_LABEL, OTHER } from '../../components/ProposalFiles';
+import SubmitConfirm from '../../components/SubmitConfirm';
 import { FaArrowLeft, FaArrowRight, FaBell, FaBoxArchive, FaCheck, FaCircleCheck, FaCirclePlus, FaFileLines, FaGlobe, FaHandHoldingDollar, FaTableCellsLarge, FaTriangleExclamation } from '../../utils/icons';
 import { STATUS_LABEL, STATUS_ORDER, statusLabel, statusBadge, ROLE_LABEL, TYPE_LABEL, RESEARCH_TYPES, GRANT_TYPES, isGrantType, repoTypeLabel } from '../../utils/terms';
 import { GRANT_FORMS, FORMS_OF_TYPE, formLabel, fieldsIssues, fieldsWarning, titleProblem } from '../../utils/grantForms';
@@ -597,6 +598,7 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
   const { id: draftParam } = useParams();
   const [draftId, setDraftId] = useState(draftParam ? Number(draftParam) : null);
   const [step,    setStep]    = useState(location.state?.step || 1);
+  const [confirming, setConfirming] = useState(false);   // "Do you want to submit?" is open
   const [alert,   setAlert]   = useState(location.state?.savedNote ? { type: 'success', msg: location.state.savedNote } : null);
   const [busy,    setBusy]    = useState('');            // '' | 'draft' | 'submit'
   const [loading, setLoading] = useState(!!draftParam);
@@ -807,12 +809,20 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
     const problem = gform ? slotDocsProblem(gform, docs, form.form_data) : docsProblem(docs, { needMain: true });
     if (problem) return missing(problem);
     if (signsForm && !signed) return missing('Please sign (15) Submitted by: tick the box under Your signature.', 'sp-sign');
-    setBusy('submit'); setAlert(null);
+    setAlert(null);
+    setConfirming(true);   // "Do you want to submit?" first; sendNow() sends it
+  };
+
+  /* sent only after "Yes, Submit" in the confirmation */
+  const sendNow = async () => {
+    if (busy) return;
+    setBusy('submit');
     try {
       const res = await send('submit');
       if (onRefresh) await onRefresh();
       navigate(K.base, { state: { notice: res.data?.message || 'Submitted successfully.' } });
     } catch (err) {
+      setConfirming(false);
       if (err.response?.data?.code === 'NOT_DRAFT') setBlocked(err.response.data.message);
       else fail(err.response?.data?.message || 'Submission failed.');
       setBusy('');
@@ -827,6 +837,12 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
   const typeLabel = typeText(form.proposal_type);
   const spotlightTitle = spotlights.find(p => String(p.proposal_id) === String(form.spotlight_id))?.title;
   const willHave  = gform ? slotDocsSummary(gform, docs) : docsSummary(docs);
+  /* the attached documents, for the confirmation: a newly chosen file wins over the one saved in the draft */
+  const attached = (label, d) => (d && (d.file || d.existing) ? [{ label, file: d.file || null, existing: d.file ? null : d.existing }] : []);
+  const rowLabel = (r) => (r.existing ? r.existing.label : (r.choice === OTHER ? r.custom.trim() : r.choice));
+  const confirmDocs = gform
+    ? gform.docs.flatMap((d, i) => attached(d.label, i === 0 ? docs.main : docs.rows.find(r => rowLabel(r) === d.label)))
+    : [...attached(MAIN_LABEL, docs.main), ...docs.rows.flatMap(r => attached(rowLabel(r) || 'Supporting document', r))];
 
   const back = (
     <Link to={K.base} className="btn btn-outline btn-sm"
@@ -1123,6 +1139,22 @@ const SubmitProposal = ({ onRefresh, kind = 'research', proposals = [] }) => {
           </form>
         </div>
       </div>
+
+      {confirming && (
+        <SubmitConfirm
+          noun={K.one}
+          items={[
+            { label: 'Type', value: gform && !gform.label ? `${typeLabel} (Form ${gform.no})` : typeLabel },
+            ...(needsSpotlight ? [{ label: 'Spotlight', value: spotlightTitle || '—' }] : []),
+            { label: 'Title', value: form.title.trim() || '—' },
+          ]}
+          docs={confirmDocs}
+          signNote={signsForm ? 'Placed on Form 005 as the Project Leader' : ''}
+          busy={busy === 'submit'}
+          onConfirm={sendNow}
+          onClose={() => setConfirming(false)}
+        />
+      )}
     </>
   );
 };
