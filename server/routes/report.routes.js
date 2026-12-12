@@ -6,7 +6,7 @@ const { verifyToken, authorizeRoles } = require('../middleware/authMiddleware');
 const { withOptionalColumns } = require('../utils/optionalColumns');
 const { attachTrail, roundOf } = require('../utils/endorsementChain');
 
-const REPORT_ROLES = ['admin', 'msric_staff', 'msric_director', 'ovcred'];
+const REPORT_ROLES = ['admin', 'msric_staff', 'special_assistant', 'msric_director', 'ovcred'];
 
 /* ─────────────────────────────────────────────────────────────
    FILTERS (query string, the same for every report)

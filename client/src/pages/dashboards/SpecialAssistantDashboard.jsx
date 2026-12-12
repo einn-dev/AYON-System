@@ -15,7 +15,8 @@ import '../../components/Layout.css';
 import ReturnReasonModal, { REASON_MIN } from '../../components/ReturnReasonModal';
 import OfficeNotifications from '../../components/OfficeNotifications';
 import { useOpenHighlight, OpenNotice } from '../../components/OpenHighlight';
-import { FaArrowLeft, FaBell, FaBoxArchive, FaCheck, FaClipboardCheck, FaGlobe, FaInbox, FaPaperPlane, FaRotateLeft, FaTableCellsLarge } from '../../utils/icons';
+import { FaArrowLeft, FaBell, FaBoxArchive, FaChartColumn, FaCheck, FaClipboardCheck, FaGlobe, FaInbox, FaPaperPlane, FaRotateLeft, FaTableCellsLarge } from '../../utils/icons';
+import ReportsPage from './ReportsPage';
 import { STATUS_LABEL, STATUS_ORDER, statusLabel, statusBadge, TYPE_LABEL, wordFor } from '../../utils/terms';
 import ProposalTracker from '../../components/ProposalTracker';
 import RecordDetails from '../../components/RecordDetails';
@@ -42,6 +43,7 @@ const NAV_ITEMS = [
   { path: '/special-assistant/terminal-reports', label: 'Terminal Reports', icon: <FaFlagCheckered />, section: 'Review' },
   { path: '/special-assistant/external',   label: 'External Research', icon: <FaGlobe />, section: 'Library' },
   { path: '/special-assistant/repository', label: 'Research Repository', icon: <FaBoxArchive />, section: 'Library' },
+  { path: '/special-assistant/reports',    label: 'Reports',             icon: <FaChartColumn />, section: 'Monitoring' },
   { path: '/special-assistant/notifications', label: 'Notifications',       icon: <FaBell />, section: 'Account' },
 ];
 
@@ -642,6 +644,7 @@ const SpecialAssistantDashboard = () => {
         <Route path="validate"     element={<ValidateDocuments proposals={proposals} onRefresh={fetchProposals} />} />
         <Route path="forwarded"    element={<Forwarded proposals={proposals} />} />
         <Route path="terminal-reports" element={<TerminalReportsPage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route path="external" element={<OfficeExternalPage />} />
         <Route path="repository" element={<RepositoryBrowser endpoint="/repository" />} />
         <Route path="notifications" element={
